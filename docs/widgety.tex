@@ -60,11 +60,6 @@
 \hypersetup{colorlinks, linkcolor=wreddeep, urlcolor=wreddim, citecolor=wreddim}
 
 % ---------- headings ----------
-% sections follow each other on the same page, but a heading near the bottom of a page moves
-% to the next one together with its content
-\newcommand{\keepspace}[1]{\par\vspace{0pt plus #1}\penalty-200\vspace{0pt plus -#1}}
-\newcommand{\sectionbreak}{\keepspace{0.3\textheight}}
-\newcommand{\subsectionbreak}{\keepspace{0.2\textheight}}
 \titleformat{\section}{\Large\bfseries\color{wreddim}}{\colorbox{wreddeep}{\textcolor{wpink}{\,\thesection\,}}}{0.6em}{}[{\color{wred}\titlerule[1.2pt]}]
 \titleformat{\subsection}{\large\bfseries\color{wreddeep}}{\textcolor{wred}{\thesubsection}}{0.8em}{}
 \titleformat{\paragraph}[runin]{\normalsize\bfseries\color{wreddim}}{}{0pt}{}
@@ -524,8 +519,6 @@ data. When the plugin has drawn itself it sends \emph{mounted} and appears in it
 If the plugin does not start within a few seconds, or fails while starting, the core removes the
 frame and shows an error window with a reload button, only in that slot. Errors that happen
 later, for example after a click, appear as a warning on top of the running plugin.
-
-\screenshot{plugin-crashed.png}{A plugin that stopped. Only its slot shows the error, while the rest of the dashboard keeps working.}
 
 \subsection{Security}
 \label{sec:security}
