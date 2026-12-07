@@ -57,6 +57,14 @@ Dopo:                      docker compose restart api web
 (dopo "deps" va SEMPRE riavviato web: il dev server tiene in cache le vecchie librerie)
 
 
+DOCUMENTAZIONE (LaTeX)
+----------------------
+Da VS Code:          apri docs/widgety.tex e salva (Ctrl+S): il PDF si ricompila da solo
+Da terminale:        docker compose run --rm latex
+Prima volta / se l'immagine e' stata cancellata:
+                     docker compose --profile tools build latex
+
+
 GIT
 ---
 Stato:            git status

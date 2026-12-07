@@ -185,6 +185,20 @@ services:
     ports:
       - "127.0.0.1:50021:50021"
 
+  # LaTeX per la documentazione (docs/widgety.tex). Non parte con "docker compose up".
+  # Compila il PDF (docs/widgety.pdf):  docker compose run --rm latex
+  # Da VS Code lo usa l'estensione LaTeX Workshop (vedi .vscode/settings.json).
+  latex:
+    build:
+      context: .
+      dockerfile: infra/docker/latex.Dockerfile
+    image: widgety-latex
+    profiles: ["tools"]
+    working_dir: /workspace/docs
+    volumes:
+      - .:/workspace
+    command: latexmk -pdf -interaction=nonstopmode -halt-on-error widgety.tex
+
 
   web:
     <<: *node-dev

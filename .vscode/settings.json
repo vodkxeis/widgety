@@ -1,3 +1,21 @@
 {
-    "python.terminal.useEnvFile": true
+    "python.terminal.useEnvFile": true,
+
+    // LaTeX Workshop: compiles docs/widgety.tex inside Docker (image "widgety-latex",
+    // built with: docker compose --profile tools build latex). Nothing to install on Windows.
+    "latex-workshop.docker.enabled": true,
+    "latex-workshop.docker.image.latex": "widgety-latex",
+    "latex-workshop.latex.recipes": [
+        { "name": "latexmk (Docker)", "tools": ["latexmk"] }
+    ],
+    "latex-workshop.latex.tools": [
+        {
+            "name": "latexmk",
+            "command": "latexmk",
+            "args": ["-pdf", "-synctex=1", "-interaction=nonstopmode", "-file-line-error", "%DOC%"]
+        }
+    ],
+    "latex-workshop.latex.autoBuild.run": "onSave",
+    "latex-workshop.view.pdf.viewer": "tab",
+    "latex-workshop.latex.autoClean.run": "never"
 }

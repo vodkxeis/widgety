@@ -8,7 +8,7 @@
 % =====================================================================
 \documentclass[11pt,a4paper]{article}
 
-\newcommand{\docauthor}{Author name} % <- write your name here
+\newcommand{\docauthor}{Francesco Giovanni Pasqual}
 
 % ---------- packages ----------
 \usepackage[T1]{fontenc}
@@ -59,8 +59,12 @@
 
 \hypersetup{colorlinks, linkcolor=wreddeep, urlcolor=wreddim, citecolor=wreddim}
 
-% ---------- headings: every section starts on a new page ----------
-\newcommand{\sectionbreak}{\clearpage}
+% ---------- headings ----------
+% sections follow each other on the same page, but a heading near the bottom of a page moves
+% to the next one together with its content
+\newcommand{\keepspace}[1]{\par\vspace{0pt plus #1}\penalty-200\vspace{0pt plus -#1}}
+\newcommand{\sectionbreak}{\keepspace{0.3\textheight}}
+\newcommand{\subsectionbreak}{\keepspace{0.2\textheight}}
 \titleformat{\section}{\Large\bfseries\color{wreddim}}{\colorbox{wreddeep}{\textcolor{wpink}{\,\thesection\,}}}{0.6em}{}[{\color{wred}\titlerule[1.2pt]}]
 \titleformat{\subsection}{\large\bfseries\color{wreddeep}}{\textcolor{wred}{\thesubsection}}{0.8em}{}
 \titleformat{\paragraph}[runin]{\normalsize\bfseries\color{wreddim}}{}{0pt}{}
@@ -86,11 +90,13 @@
 \newcolumntype{L}{>{\raggedright\arraybackslash}X}
 \newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
 \renewcommand{\arraystretch}{1.35}
+\setlength{\emergencystretch}{3em}  % lets lines with long code words wrap instead of overflowing
 \setlength{\aboverulesep}{0pt}     % coloured rows touch the rules, without white gaps
 \setlength{\belowrulesep}{0pt}
 \arrayrulecolor{wreddim}
 \newcommand{\hd}[1]{\textcolor{wpink}{\bfseries #1}}   % header cell (the header row is \rowcolor{wreddeep})
-\rowcolors{2}{white}{wpink!32}                          % striped rows in every table
+% striped rows, only inside the tables (set globally they break the \\ of the TikZ nodes)
+\AddToHook{env/tabularx/begin}{\rowcolors{2}{white}{wpink!32}}
 
 % ---------- code listings ----------
 \lstdefinelanguage{TypeScript}{
@@ -139,7 +145,7 @@
 
 % \screenshot[width]{file name in docs/images}{caption}
 % Shows the image if docs/images/<file> exists, otherwise a dashed placeholder.
-\newcommand{\screenshot}[3][0.92\textwidth]{%
+\newcommand{\screenshot}[3][\textwidth]{%
   \begin{figure}[H]
     \centering
     \IfFileExists{images/#2}{%
@@ -147,7 +153,7 @@
     }{%
       \begin{tikzpicture}
         \node[draw=wred, dashed, very thick, fill=wpink!25, rounded corners=3pt, text=wreddim,
-              minimum width=#1, minimum height=5.6cm, align=center, font=\small]
+              minimum width=#1-2pt, minimum height=5.6cm, align=center, font=\small]
           {\textbf{Screenshot placeholder}\\[4pt]\texttt{docs/images/#2}};
       \end{tikzpicture}%
     }
@@ -184,7 +190,6 @@
 
 % \entity{table name}{rows separated by \\}
 \newcommand{\entity}[2]{%
-  \rowcolors{1}{}{}% no stripes inside the diagram boxes (local to the node)
   \begin{tabular}{@{}l@{}}\multicolumn{1}{@{}c@{}}{\textcolor{wreddim}{\textbf{\small #1}}}\\\hline #2\end{tabular}%
 }
 
@@ -194,41 +199,18 @@
 \begin{document}
 
 \begin{titlepage}
-  % the synthwave scene of the site: black sky, striped pixel sun, red perspective grid
+  % the cover is a pixel-art image in the style of the site, drawn by docs/tools/cover.py
   \begin{tikzpicture}[remember picture, overlay]
-    \begin{scope}[shift={(current page.center)}]
-      % sky
-      \fill[wblack] (-10.6,-14.9) rectangle (10.6,14.9);
-      \shade[top color=wblack, bottom color=wsunbot!45!wblack] (-10.6,4) rectangle (10.6,-4);
-      % sun, cut by the horizon and by black stripes
-      \begin{scope}
-        \clip (-10.6,-4) rectangle (10.6,6);
-        \shade[top color=wsuntop, bottom color=wsunbot] (0,-1.2) circle (4.1);
-      \end{scope}
-      \foreach \y/\h in {-0.9/0.10, -1.7/0.16, -2.4/0.22, -3.0/0.28, -3.55/0.34}
-        \fill[wsunbot!45!wblack] (-4.3,\y) rectangle (4.3,\y+\h);
-      % ground and grid
-      \fill[wground] (-10.6,-4) rectangle (10.6,-14.9);
-      \foreach \x in {-26,-23,...,26}
-        \draw[wreddim, line width=0.7pt] (\x*0.06,-4) -- (\x,-14.9);
-      \foreach \d in {0.18,0.45,0.85,1.4,2.15,3.15,4.45,6.1,8.2,10.8}
-        \draw[wreddim, line width=0.7pt] (-10.6,-4-\d) -- (10.6,-4-\d);
-      \draw[wredhot, line width=1.6pt] (-10.6,-4) -- (10.6,-4);
-      % title
-      \node[text=wred, font=\fontsize{54}{58}\selectfont\bfseries\sffamily] at (0,10.3) {WIDGETY};
-      \node[text=wpink, font=\Large] at (0,8.6) {A personal dashboard of small, independent plugins};
-      \node[text=wmuted, font=\large] at (0,7.7)
-        {Microkernel and Plugin Architecture on a client--server web application};
-      \node[fill=wreddeep, draw=wred, line width=1pt, text=wpink, inner sep=7pt,
-            font=\Large\bfseries\ttfamily] at (0,5.6) {PROJECT DOCUMENTATION};
-      % author and date over the grid
-      \node[fill=wblack, draw=wred, line width=0.8pt, text=wpink, inner sep=6pt, align=center,
-            font=\large] at (0,-10.2) {\docauthor\\[3pt]{\normalsize\color{wmuted}\today}};
-    \end{scope}
+    \node[inner sep=0] at (current page.center)
+      {\includegraphics[width=\paperwidth, height=\paperheight]{images/cover.png}};
   \end{tikzpicture}
 \end{titlepage}
 
-\tableofcontents
+\begingroup
+  \setlength{\parskip}{0pt plus 1pt}   % keeps the table of contents on one page
+  \small\linespread{0.94}\selectfont
+  \tableofcontents
+\endgroup
 \clearpage
 
 % =====================================================================
@@ -242,25 +224,28 @@
 such as a timer, flashcards for studying, a to-do list, small games, train times, an anime and
 manga list, and anything else that can be thought of later.
 
-The whole platform is built around a \textbf{minimal core} that offers only the services every
-widget needs (user accounts, the dashboard, a store, a roadmap, data persistence), while each
-widget implements one self-contained feature in its own plugin. As a consequence,
-\textbf{a new widget can be added without modifying the core or the existing widgets}.
+The whole platform is built around a \textbf{minimal core} that offers only what every widget
+needs, that is user accounts, the dashboard, a store, a roadmap and a place to save data. Each
+widget implements one self-contained feature in its own plugin, so \textbf{a new widget can be
+added without modifying the core or the existing widgets}.
 
-Users obtain plugins from an integrated \textbf{Plugin Store}, where they can read their
+Users get plugins from an integrated \textbf{Plugin Store}, where they can read their
 descriptions, install and remove them and rate them from 1 to 5 stars. A \textbf{Roadmap}
 lists the plugins proposed for the future, and users vote for the one they want most, so the
 votes tell the developer what to build next. Administrators manage the roadmap and the user
 accounts from an \textbf{admin panel}.
 
-The interface has a strong visual identity, with a retro, pixel-art, vaporwave, anime and japanese aesthetic. The same style is applied throughout all the web aplication, and even to the login and registration pages. It is offered to the plugins through a shared theme, so every widget looks like part of the same system.
+The interface has a strong visual identity, with a retro, pixel-art, vaporwave, anime and
+Japanese aesthetic. The same style is applied throughout the whole web application, even to the
+login and registration pages, and it is offered to the plugins through a shared theme, so every
+widget looks like part of the same system.
 
-\screenshot{dashboard.png}{The personal dashboard with some plugins in its slots.}
+\screenshot{dashboard.png}{The personal dashboard, with four plugins and two empty slots.}
 
 \subsection{Users and roles}
 
-The platform has the three types of users described in the kata (U1--U3), and the administrators
-are further split into a \emph{main administrator} and normal administrators.
+The platform has the three types of users described in the kata, and the administrators are
+further split into a \emph{main administrator} and normal administrators.
 
 \begin{table}[H]
   \centering
@@ -269,17 +254,15 @@ are further split into a \emph{main administrator} and normal administrators.
     \toprule
     \rowcolor{wreddeep}\hd{Role} & \hd{What they can do} \\
     \midrule
-    Guest & Browse the Plugin Store (descriptions, ratings, installs) and the Roadmap with its
-            results. Must log in or sign up to install plugins, rate them or vote. \\
-    Registered user & Everything a guest can do. They also own a dashboard, install and remove
-            plugins, put them in the dashboard slots and use them, rate the installed plugins,
-            vote on the roadmap, choose an avatar and change their password. \\
-    Administrator & Everything a user can do, plus the admin panel, where they create users and
-            administrators (the credentials are emailed), suspend, restore, unlock and delete
-            users, and manage the roadmap proposals (create, edit, close, reopen, release,
-            delete). \\
-    Main administrator & The preloaded \code{admin} account. The only one who can suspend or
-            delete other administrators; nobody can suspend or delete the main administrator. \\
+    Guest & Browse the Plugin Store and the Roadmap with its results. Logging in or signing up is
+            needed to install plugins, rate them or vote. \\
+    Registered user & Everything a guest can do. They also own a dashboard, install, use and
+            remove plugins, rate the installed ones, vote on the roadmap, choose an avatar and
+            change their password. \\
+    Administrator & Everything a user can do, plus the admin panel, where they create accounts,
+            suspend, restore, unlock and delete users, and manage the roadmap proposals. \\
+    Main administrator & The preloaded \code{admin} account, the only one who can suspend or
+            delete other administrators. Nobody can suspend or delete the main administrator. \\
     \bottomrule
   \end{tabularx}
   \caption{Roles and permissions.}
@@ -289,81 +272,63 @@ are further split into a \emph{main administrator} and normal administrators.
 \subsection{What has been built}
 
 \begin{itemize}
-  \item \textbf{Personal dashboard} with six slots arranged in two rows. Each slot shows one of
-        the installed plugins, or an empty position with the option to add one. The layout is stored on the
-        server, so it is the same on every device and after every login.
-  \item \textbf{Plugin Store}, a catalog that shows the description, version, average rating,
-        number of ratings and number of installations of each plugin. From here a plugin is
-        installed and uninstalled, and installed plugins can be rated from 1 to 5 stars, with a
-        rating that can be changed or removed.
+  \item A \textbf{personal dashboard} with six slots in two rows. Each slot shows one of the
+        installed plugins, or an empty position with the option to add one. The layout is saved
+        on the server, so it is the same on every device.
+  \item The \textbf{Plugin Store}, a catalog with the description, version, average rating and
+        number of installations of each plugin, where plugins are installed, removed and rated.
   \item \textbf{Ten plugins}, which are Timer, To-do List, Flashcards, Trains, Anime \& Manga,
-        Minesweeper, Blackjack, Baccarat, Penguin Hop and Pixel Pet (Section~\ref{sec:plugins}).
-  \item \textbf{Roadmap} with the proposals, their descriptions and the live results. Each user
-        has one vote among the open proposals, and voting for another proposal moves the vote. A
-        released proposal links to its plugin in the store.
-  \item \textbf{Admin panel} for managing the accounts and the roadmap.
-  \item \textbf{Profile page} with the user name, role and registration date, the choice of the
-        avatar and the password change.
-  \item \textbf{Login, registration and password pages} served by Keycloak but styled exactly
-        like the site, with live password rules and a clear message when the login is locked
-        after too many wrong passwords.
-  \item \textbf{Plugin isolation}, because every plugin runs in a sandboxed iframe. If one
-        crashes, a ``HAS STOPPED'' window with a RELOAD button takes its place and the rest of
-        the dashboard keeps working.
+        Minesweeper, Blackjack, Baccarat, Penguin Hop and Pixel Pet.
+  \item The \textbf{Roadmap}, with the proposals and their live results. Each user has one vote,
+        which can be moved to another proposal, and a released proposal links to its plugin.
+  \item The \textbf{admin panel}, for the accounts and the roadmap.
+  \item A \textbf{profile page} with the avatar and the password change.
+  \item \textbf{Login and registration pages} in the same style as the site, with live password
+        rules and a clear message when the login is locked after too many wrong passwords.
+  \item \textbf{Plugin isolation}. If a plugin crashes, its slot shows an error window with a
+        button to reload it, while the rest of the dashboard keeps working.
 \end{itemize}
 
 \screenshot{store.png}{The Plugin Store, with the catalog on the left and the details of the selected plugin on the right.}
 
 \screenshot{roadmap.png}{The Roadmap with the proposals and their votes.}
 
-\subsection{Relation with Task 1 and Task 2}
-
-Task~1 described the project and proposed a Microkernel and Plugin
-Architecture. Task~2 then numbered every statement of the kata (D = description, U = users,
-C = context and constraints, FR = functional requirements, CH = challenges) and derived eleven
-architecture characteristics (AC1--AC11), with Extensibility, Modularity and Fault isolation as
-the top three. This document describes the system that was actually built from those two tasks
-and uses the same identifiers. Section~\ref{sec:requirements} shows how each requirement is
-covered, and Section~\ref{sec:characteristics} how each characteristic is reflected in the code.
+\screenshot{admin-roadmap.png}{The roadmap panel of the administrators, where proposals are added, closed and released.}
 
 % =====================================================================
 \section{Requirements coverage}
 \label{sec:requirements}
 % =====================================================================
 
-Table~\ref{tab:fr} maps the functional requirements of the kata to the parts of the system that
-implement them.
+Table~\ref{tab:fr} maps the functional requirements of the kata to what the system offers.
 
 \begin{table}[H]
   \centering
   \small
-  \begin{tabularx}{\textwidth}{@{}P{2.6cm}LP{2.1cm}@{}}
+  \begin{tabularx}{\textwidth}{@{}P{2.9cm}LP{2.3cm}@{}}
     \toprule
     \rowcolor{wreddeep}\hd{Requirement} & \hd{Implementation} & \hd{Status} \\
     \midrule
-    FR1 User management & Registration, login and logout on Keycloak (OpenID Connect); profile
-      page with avatar and password change. & Done \\
-    FR2 Personal dashboard & Six fixed slots; the slot of each installed plugin is saved in the
-      database (\code{installations.slot}) and restored on any device. Plugins are rearranged by
-      moving them between slots. & Done (fixed slots instead of a free grid) \\
-    FR3 Plugin Store & Catalog with description, version, average rating, installs; install and
-      uninstall. & Done \\
-    FR4 Plugin execution & Each plugin is loaded at runtime in a sandboxed iframe; a crash or a
-      start-up longer than 8 seconds shows an error window only in that slot. & Done \\
-    FR5 Plugin data persistence & \code{ctx.storage} of the plugin contract, saved per
-      (user, plugin, key) by the API; a plugin can only reach its own data. & Done \\
-    FR6 Ratings & 1--5 stars for installed plugins, updatable and removable; the average is
-      always computed from the rows. & Done \\
-    FR7 Roadmap voting & Voting with live results. The rule is stricter than ``one vote per
-      proposal'', because each user has one vote among all the open proposals. & Done (stricter rule) \\
-    FR8 Catalog and Roadmap administration & Administrators create, edit, close, reopen,
-      release (linking a proposal to a plugin of the store) and delete roadmap proposals. A
-      plugin is registered in the catalog by adding its folder and its catalog row, and the
-      \code{enabled} flag hides it everywhere, but there is no admin screen for the catalog
-      yet. & Roadmap done, catalog partial \\
+    FR1 User management & Registration, login and logout through the identity provider, and a
+      profile page with avatar and password change. & Done \\
+    FR2 Personal dashboard & Six fixed slots. The position of every plugin is saved on the
+      server and restored on any device, and plugins can be moved between slots. & Done, with
+      fixed slots instead of a free grid \\
+    FR3 Plugin Store & Catalog with description, version, average rating and installations, where
+      plugins are installed and removed. & Done \\
+    FR4 Plugin execution & Each plugin is loaded at runtime in an isolated frame. A crash or a slow
+      start shows an error only in its slot. & Done \\
+    FR5 Plugin data persistence & The core saves the data of each plugin for each user, and a
+      plugin can only reach its own data. & Done \\
+    FR6 Ratings & 1 to 5 stars for installed plugins, which can be changed or removed. The
+      average is always computed from the ratings. & Done \\
+    FR7 Roadmap voting & Voting with live results. Each user has one vote among all the open
+      proposals, which is stricter than one vote per proposal. & Done, with a stricter rule \\
+    FR8 Catalog and Roadmap administration & Administrators create, edit, close, reopen, release
+      and delete roadmap proposals. Plugins are added to the catalog by the developer, because
+      there is no admin screen for the catalog yet. & Roadmap done, catalog partial \\
     FR9 Role management & Guest, user, administrator and main administrator, checked on the
       server for every request. & Done \\
-    U3 Rating moderation & Not implemented. & Future work \\
     \bottomrule
   \end{tabularx}
   \caption{Functional requirements and their implementation.}
@@ -375,352 +340,238 @@ implement them.
 \label{sec:architecture}
 % =====================================================================
 
-The architecture of Widgety is described by two complementary views. The \textbf{logical view}
-shows how the software is organised, as a \emph{Microkernel and Plugin Architecture}
-(Section~\ref{sec:microkernel}). The \textbf{physical view} shows where the parts run, in a
-\emph{client--server} web application with a database and an external identity provider
-(Section~\ref{sec:clientserver}).
-
-In other words, the microkernel describes the structure of the code, while the client--server
-model describes the machines and processes it is deployed on. The core of the microkernel is
+The architecture is described by two complementary views. The \textbf{logical view} shows how
+the software is organised, as a Microkernel and Plugin Architecture. The \textbf{physical view}
+shows where the parts run, as a client--server web application. The core of the microkernel is
 itself split between the browser and the server.
 
-\subsection{Logical view (Microkernel and Plugin Architecture)}
+\subsection{Logical view, the microkernel}
 \label{sec:microkernel}
 
-The Microkernel style divides the system into two kinds of components, a minimal \emph{core
-system} that contains only what the whole application needs and a set of independent
-\emph{plugin components}, each implementing one feature. Plugins do not know each other and
-talk to the core only through a well-defined interface, the \emph{plugin contract}.
+The Microkernel style divides the system into a small \emph{core} that contains only what the
+whole application needs and a set of independent \emph{plugins}, each implementing one feature.
+Plugins do not know each other and talk to the core only through a well-defined interface, the
+\emph{plugin contract}.
 
 \begin{figure}[H]
   \centering
   \begin{tikzpicture}[core/.append style={text width=28mm}]
-    \node[core] (users) at (0,0)     {User management\\(Keycloak + users)};
-    \node[core] (dash)  at (3.4,0)   {Dashboard\\and layout};
+    \node[core] (users) at (0,0)     {User management};
+    \node[core] (dash)  at (3.4,0)   {Dashboard};
     \node[core] (store) at (6.8,0)   {Plugin Store\\and ratings};
     \node[core] (road)  at (0,-1.4)  {Roadmap\\and votes};
-    \node[core] (reg)   at (3.4,-1.4){Plugin registry\\and plugin host};
-    \node[core] (svc)   at (6.8,-1.4){Common services\\(storage, network)};
+    \node[core] (reg)   at (3.4,-1.4){Plugin host};
+    \node[core] (svc)   at (6.8,-1.4){Services\\for the plugins};
     \begin{scope}[on background layer]
       \node[draw=wred, thick, fill=corebg, rounded corners=4pt, inner sep=4mm,
-            fit=(users)(store)(road)(svc), label={[font=\bfseries, text=wreddim]above:Core system (minimal)}] (coresys) {};
+            fit=(users)(store)(road)(svc), label={[font=\bfseries, text=wreddim]above:Core system}] (coresys) {};
     \end{scope}
 
-    \node[contract, text width=100mm] (contract) at (3.4,-3.35)
-      {\textbf{Plugin contract} -- \texttt{@widgety/plugin-sdk}\\
-       manifest \texttt{plugin.json}, \texttt{mount}/\texttt{unmount}, \texttt{ctx.storage},
-       \texttt{ctx.net}, message protocol v1};
+    \node[contract, text width=100mm, minimum height=10mm, font=\bfseries] (contract) at (3.4,-3.25) {Plugin contract};
 
     \foreach \i/\x/\name in {1/-0.95/Timer, 2/1.22/To-do List, 3/3.4/Flashcards, 4/5.58/Trains, 5/7.75/\dots} {
-      \node[plug, text width=16mm, font=\footnotesize] (p\i) at (\x,-5.2) {\name};
+      \node[plug, text width=16mm, font=\footnotesize] (p\i) at (\x,-5.0) {\name};
       \draw[darr] (p\i.north) -- (p\i.north |- contract.south);
     }
-    \node[plug, text width=16mm, font=\footnotesize, dashed, fill=white] at (10.2,-5.2) {New\\plugin};
-    \node[font=\scriptsize\itshape, align=center] at (10.2,-3.35) {added without\\changing the core};
-    \node[font=\scriptsize\itshape] at (3.4,-6.25) {plugins never talk to each other, only to the core through the contract};
+    \node[plug, text width=16mm, font=\footnotesize, dashed, fill=white] at (10.2,-5.0) {New\\plugin};
+    \node[font=\scriptsize\itshape, align=center] at (10.2,-3.25) {added without\\changing the core};
   \end{tikzpicture}
-  \caption{Logical view with the minimal core, the plugin contract and the independent plugins.}
+  \caption{The core, the plugin contract and the independent plugins.}
   \label{fig:microkernel}
 \end{figure}
 
 \paragraph{Core system.}
-The core contains only the features that are shared by the whole application:
-\begin{itemize}
-  \item \emph{user management}, with accounts, login, roles and profile;
-  \item \emph{dashboard and layout}, that is which plugin is in which slot for each user;
-  \item \emph{Plugin Store and ratings}, \emph{Roadmap and votes};
-  \item the \emph{plugin registry and plugin host}, which are the catalog of the available
-        plugins and the component that loads and runs the installed ones;
-  \item the \emph{common services for the plugins}, which are data persistence
-        (\code{ctx.storage}) and controlled internet access (\code{ctx.net}).
-\end{itemize}
-Anything specific to one widget (a deck of flashcards, the rules of blackjack, the timetable
-of a train) lives in a plugin and never in the core, which keeps the core small and stable.
-
-\paragraph{Plugin registry.}
-The registry knows which plugins exist and where their code is. It is made of three parts,
-the \code{plugins} table of the database (id, name, description, version, icon, bundle URL,
-enabled flag, allowed hosts), the \emph{plugin server}, which builds and publishes the plugin
-bundles, and the \code{PluginFrame} component of the client, which loads the bundle of an
-installed plugin at runtime. The core never imports plugin code and only knows the id and the
-URL of each plugin.
+The core contains only the features shared by the whole application, which are user
+management, the dashboard of each user, the Plugin Store with its ratings, the Roadmap with its
+votes, the \emph{plugin host} that loads and runs the installed plugins, and the services offered
+to the plugins, namely saving data and reaching the internet in a controlled way. Anything
+specific to one widget, such as a deck of flashcards or the rules of blackjack, lives in a plugin
+and never in the core, which keeps the core small and stable.
 
 \paragraph{Plugin contract.}
-The contract is the only thing that the core and the plugins share. It lives in the package
-\path{packages/plugin-sdk} and defines:
-\begin{itemize}
-  \item how a plugin \emph{describes itself}, with the manifest \code{plugin.json};
-  \item how it is \emph{displayed}, through an object with a \code{mount(root, ctx)} method, an
-        optional \code{unmount()} and optional CSS;
-  \item which \emph{services} the core offers, namely \code{ctx.storage} (get, set, delete,
-        keys) and \code{ctx.net} (fetch towards the hosts declared in the manifest);
-  \item the \emph{message protocol} between the core and the plugin page, with its version
-        (\code{CONTRACT\_VERSION = 1}).
-\end{itemize}
-The package also contains the plugin \emph{runtime} (which hides the messages from the plugin
-author), small DOM helpers, a shared CSS theme, a fake core for unit tests and the shared
-contract tests.
+The contract is the only thing that the core and the plugins share. It defines how a plugin
+describes itself, how it draws itself in its slot, which services it can ask the core for and
+which messages the two sides exchange. The contract has a version number, so the core can
+recognise plugins written for an older or newer contract.
 
 \paragraph{Plugins.}
-Each plugin is a folder under \path{plugins/} with its manifest, its icon, its source code and
-its tests. Its only dependency is the SDK; it never imports another plugin or any code of the
-core.
+Each plugin is a separate unit with its own description, icon, code and tests. It depends only
+on the contract and never on another plugin or on the core. The core, in turn, knows only the
+name of each plugin and where to download its code.
 
-\subsection{Physical view (client--server)}
+\subsection{Physical view, client and server}
 \label{sec:clientserver}
 
-Physically, Widgety is a traditional web application made of a client (the browser) and a
-server with a database, plus an identity provider and a static server for the plugin bundles.
-In development every server part runs in a Docker container (Section~\ref{sec:containers}).
+Physically, Widgety is a traditional web application, with a client running in the browser and
+a server with a database. Two more servers complete it, an identity provider for the accounts and
+a plugin server that publishes the code of the plugins.
 
 \begin{figure}[H]
   \centering
   \resizebox{\linewidth}{!}{%
   \begin{tikzpicture}
     % browser
-    \node[core, minimum width=46mm] (spa) at (0,3.2) {\textbf{Core client}\\Angular SPA (:4200)};
-    \node[plug, minimum width=20mm] (if1) at (-1.25,0.9) {Plugin A\\iframe};
-    \node[plug, minimum width=20mm] (if2) at (1.25,0.9) {Plugin B\\iframe};
-    \draw[darr] (spa.south -| if1) -- node[lbl] {messages} (if1.north);
-    \draw[darr] (spa.south -| if2) -- node[lbl] {messages} (if2.north);
+    \node[core, minimum width=46mm] (spa) at (0,3) {\textbf{Core client}};
+    \node[plug, minimum width=20mm] (if1) at (-1.25,1) {Plugin};
+    \node[plug, minimum width=20mm] (if2) at (1.25,1) {Plugin};
+    \draw[darr] (spa.south -| if1) -- (if1.north);
+    \draw[darr] (spa.south -| if2) -- (if2.north);
     \begin{scope}[on background layer]
       \node[frame, fit=(spa)(if1)(if2), label={[font=\small\bfseries, text=wreddim]above:Browser}] (browser) {};
     \end{scope}
-    % servers
-    \node[infra, minimum width=36mm] (kc)  at (6.4,4.9) {\textbf{Keycloak} (:8080)\\identity provider};
-    \node[core,  minimum width=36mm] (api) at (6.4,2.5) {\textbf{Core server}\\NestJS API (:3000)};
-    \node[infra, minimum width=36mm] (ps)  at (6.4,0.1) {\textbf{Plugin server} (:4300)\\Vite build + static files};
-    \node[infra, cylinder, shape border rotate=90, aspect=0.12, minimum width=30mm, minimum height=16mm] (db) at (11.4,3.7)
-      {\textbf{PostgreSQL}\\DBs \texttt{widgety}\\and \texttt{keycloak}};
-    \node[infra, minimum width=30mm] (mail) at (11.4,1.6) {\textbf{Mailpit} (:8025)\\development mailbox};
-    \node[infra, minimum width=30mm, dashed, fill=white] (ext) at (11.4,0) {External APIs\\AniList, Trenitalia};
+    % servers, one row each
+    \node[infra, minimum width=36mm] (kc)  at (6.8,4.9) {\textbf{Identity provider}};
+    \node[core,  minimum width=36mm] (api) at (6.8,3)   {\textbf{Core server}};
+    \node[infra, minimum width=36mm] (ps)  at (6.8,1)   {\textbf{Plugin server}};
+    \node[infra, cylinder, shape border rotate=90, aspect=0.12, minimum width=28mm, minimum height=12mm] (db) at (13,4.9) {\textbf{Database}};
+    \node[infra, minimum width=28mm, dashed, fill=white] (ext) at (13,3) {External services};
     % connections
-    \draw[darr] (spa.north east) -- node[lbl, sloped] {OIDC login\\code + PKCE} (kc.west);
-    \draw[arr] (spa.east) -- node[lbl] {REST + JWT} (api.west);
-    \draw[arr] (ps.west) -- node[lbl] {plugin bundles} (if2.east);
-    \draw[arr] (api.north) -- node[lbl] {JWKS keys,\\Admin REST API} (kc.south);
-    \draw[arr] (kc.east) -| node[lbl, pos=0.25] {JDBC} (db.north);
-    \draw[arr] (api.east |- db.west) -- node[lbl] {SQL (pg)} (db.west);
-    \draw[arr] ($(api.south east)+(0,0.25)$) -- node[lbl] {SMTP} (mail.west);
-    \draw[arr, dashed] (api.south east) -- node[lbl, pos=0.6] {plugin net proxy} (ext.west);
+    \tikzset{tag/.style={lbl, fill=none}}
+    \draw[darr] (spa.north east) -- node[tag, sloped, above] {login} (kc.west);
+    \draw[arr] (spa.east) -- node[tag, above] {requests} (api.west);
+    \draw[arr] (ps.west) -- node[tag, above] {plugin code} (if2.east);
+    \draw[arr] (api.north) -- node[tag, right] {accounts} (kc.south);
+    \draw[arr] (kc.east) -- (db.west);
+    \draw[arr] (api.north east) -- node[tag, sloped, below] {data} (db.south west);
+    \draw[arr, dashed] (api.east) -- node[tag, below] {for the plugins} (ext.west);
   \end{tikzpicture}}
-  \caption{Physical view, showing what runs in the browser and what runs on the servers (with the development ports).}
+  \caption{What runs in the browser and what runs on the servers.}
   \label{fig:clientserver}
 \end{figure}
 
 \begin{description}[style=nextline]
-  \item[Browser] It runs the \emph{core client}, an Angular single-page application with the
-    shell and its sidebar, the dashboard, the store, the roadmap, the admin panel and the
-    profile. It also hosts the plugins, each in its own sandboxed iframe. Most of the plugin
-    logic runs here, in line with constraint C3.
-  \item[Core server] A NestJS REST API that stores user data, layouts, the catalog, ratings,
-    votes and plugin data in PostgreSQL. It checks the token and the role of every request,
-    makes the internet requests of the plugins and manages the accounts through Keycloak.
-  \item[Keycloak] The identity provider, which handles login, registration, the password policy,
-    the protection against password guessing, roles and tokens (OpenID Connect). Passwords
+  \item[Browser] It runs the \emph{core client}, the single-page application with the dashboard,
+    the store, the roadmap, the admin panel and the profile. It also hosts the plugins, each in
+    its own isolated frame, so most of the plugin logic runs in the browser.
+  \item[Core server] It stores the users, the dashboards, the catalog, ratings, votes and plugin
+    data, checks who is making every request, makes the internet requests of the plugins and
+    manages the accounts through the identity provider.
+  \item[Identity provider] It handles login, registration, passwords and roles, so passwords
     never reach the application.
-  \item[Plugin server] It builds every plugin into a single JavaScript module and serves it with
-    its manifest and icon, like a small CDN. The core client downloads plugin code from here at
-    runtime.
-  \item[PostgreSQL] One server with two separate databases, \code{widgety} for the application
-    and \code{keycloak} for the identity provider.
-  \item[Mailpit] A fake mailbox used in development. It receives the emails of the API (the
-    credentials of the accounts created by an administrator) and shows them in a web page.
+  \item[Plugin server] It builds every plugin and publishes its code, like a small content
+    delivery network. The core client downloads the code of a plugin from here only when the
+    plugin is placed on the dashboard.
+  \item[Database] One database server with two separate databases, one for the application and
+    one for the identity provider.
 \end{description}
 
-Table~\ref{tab:mapping} shows where each element of the microkernel runs.
-
-\begin{table}[H]
-  \centering
-  \small
-  \begin{tabularx}{\textwidth}{@{}P{3.6cm}LL@{}}
-    \toprule
-    \rowcolor{wreddeep}\hd{Logical element} & \hd{Browser (Angular)} & \hd{Server (NestJS, Keycloak, DB)} \\
-    \midrule
-    User management & login redirect, token handling, profile page & Keycloak accounts and roles; \code{users} table; \code{/me} \\
-    Dashboard and layout & dashboard page, slot picker & \code{installations.slot}; \code{/me/dashboard/slots} \\
-    Plugin Store and ratings & store page & \code{plugins}, \code{ratings}; \code{/plugins}, \code{/me/plugins} \\
-    Roadmap and votes & roadmap page, admin roadmap panel & \code{proposals}, \code{votes}; \code{/roadmap}, \code{/admin/roadmap} \\
-    Plugin registry and host & \code{PluginFrame}, \code{PluginBridge} & \code{plugins} table; plugin server \\
-    Common services & bridge between the plugin port and the API & \code{plugin\_data}; net proxy \\
-    Plugin contract & \code{@widgety/plugin-sdk/protocol} (types only) & -- \\
-    Plugins & sandboxed iframes & bundles on the plugin server \\
-    \bottomrule
-  \end{tabularx}
-  \caption{Mapping of the logical elements onto the client and the server.}
-  \label{tab:mapping}
-\end{table}
-
-\subsection{The life of a plugin, from a folder to the screen}
+\subsection{The life of a plugin}
 \label{sec:lifecycle}
 
-Figure~\ref{fig:pipeline} follows a plugin from its source folder to the dashboard of a user.
+Figure~\ref{fig:pipeline} follows a plugin from its development to the dashboard of a user.
 
 \begin{figure}[H]
   \centering
-  \resizebox{\linewidth}{!}{%
-  \begin{tikzpicture}[pipe/.style={wbox, text width=36mm, font=\footnotesize}]
-    \node[plug, pipe]  (n1) at (0,0)    {\textbf{1. Source folder}\\\texttt{plugins/<id>/}\\manifest, code, icon};
-    \node[infra, pipe] (n2) at (4.8,0)  {\textbf{2. Plugin server}\\builds it with Vite\\(and at every change)};
-    \node[infra, pipe] (n3) at (9.6,0)  {\textbf{3. Published}\\{\scriptsize\texttt{/plugins/<id>/index.js}}};
-    \node[core, pipe]  (n4) at (0,-2.4)   {\textbf{4. Catalog row}\\\texttt{plugins} table\\(\texttt{seed.sql})};
-    \node[core, pipe]  (n5) at (4.8,-2.4) {\textbf{5. Plugin Store}\\the user installs it};
-    \node[core, pipe]  (n6) at (9.6,-2.4) {\textbf{6. Dashboard slot}\\sandboxed iframe};
-    \draw[arr] (n1) -- node[lbl] {automatic} (n2);
-    \draw[arr] (n2) -- node[lbl] {\texttt{dist/}} (n3);
-    \draw[arr] (n1) -- node[lbl] {register} (n4);
-    \draw[arr] (n4) -- node[lbl] {\texttt{GET /plugins}} (n5);
-    \draw[arr] (n5) -- node[lbl] {install + slot} (n6);
-    \draw[arr, dashed] (n3) -- node[lbl] {loaded at runtime} (n6);
-  \end{tikzpicture}}
-  \caption{From the source folder of a plugin to the dashboard.}
+  \begin{tikzpicture}[pipe/.style={wbox, text width=34mm, font=\footnotesize, minimum height=13mm}]
+    \node[plug, pipe]  (n1) at (0,0)      {\textbf{1. Written}\\by the developer};
+    \node[infra, pipe] (n2) at (4.7,0)    {\textbf{2. Built and published}\\by the plugin server};
+    \node[core, pipe]  (n3) at (9.4,0)    {\textbf{3. Added}\\to the catalog};
+    \node[core, pipe]  (n4) at (0,-2.2)   {\textbf{4. Installed}\\from the store};
+    \node[core, pipe]  (n5) at (4.7,-2.2) {\textbf{5. Placed}\\in a dashboard slot};
+    \node[plug, pipe]  (n6) at (9.4,-2.2) {\textbf{6. Running}\\in an isolated frame};
+    \draw[arr] (n1) -- (n2);
+    \draw[arr] (n2) -- (n3);
+    \draw[arr] (n3.south) -- ++(0,-0.4) -| (n4.north);
+    \draw[arr] (n4) -- (n5);
+    \draw[arr] (n5) -- (n6);
+  \end{tikzpicture}
+  \caption{From the development of a plugin to the dashboard.}
   \label{fig:pipeline}
 \end{figure}
 
-\begin{enumerate}
-  \item The developer creates a folder \path{plugins/<id>/} with \code{plugin.json}, an icon and
-        the code, which implements the contract.
-  \item The plugin server notices the new folder (it checks every 1.5 seconds), builds it with
-        Vite into one ES module, \path{dist/index.js}, and rebuilds it at every change.
-  \item The bundle, the manifest and the icon are served at
-        \url{http://localhost:4300/plugins/<id>/...}.
-  \item The plugin is registered in the catalog with a row of the \code{plugins} table
-        (\path{apps/api/db/seed.sql}, applied with \code{npm run db:seed}).
-  \item The plugin appears in the Plugin Store, where a user installs it
-        (\code{POST /me/plugins/<id>}).
-  \item The user puts it in a dashboard slot (\code{PUT /me/dashboard/slots/<n>}). The core
-        creates a sandboxed iframe that downloads the bundle from the plugin server, and the
-        plugin starts (Section~\ref{sec:runtime}).
-\end{enumerate}
+The developer writes the plugin following the contract. The plugin server notices it, builds it
+and publishes its code, and the plugin is then added to the catalog, so it appears in the store.
+A user installs it and places it in a slot, and only then the core client downloads its code
+and starts it in an isolated frame. None of these steps changes the core, which is the main
+architectural goal of the project.
 
-No step changes the code of the core, since steps 1--3 happen inside the plugin folder and
-step 4 only adds data. This is the main architectural goal of the project (AC1, CH5).
-
-\subsection{Plugin runtime and message protocol}
+\subsection{How a plugin talks to the core}
 \label{sec:runtime}
 
-A plugin never runs inside the page of the core. The core creates an \code{<iframe>} with
-\code{sandbox="allow-scripts allow-forms"} and \emph{without} \code{allow-same-origin}, so the
-plugin page gets an \emph{opaque origin} and cannot read the DOM of the core, its cookies, its
-local storage or its token, nor the frames of other plugins. The page itself is generated by
-the core (\code{srcdoc}) and contains only the script of the bundle and a Content Security
-Policy with \code{connect-src 'none'}, which means the plugin cannot make any network request
-on its own.
-
-Its only way to talk to the core is a private \code{MessagePort}, handed over during a short
-handshake (Figure~\ref{fig:handshake}). Every request then arrives at a \code{PluginBridge}
-that the core creates for that iframe only and that already knows the id of the plugin, so
-whatever a plugin writes in its messages, it can only reach its own data.
+A plugin never runs inside the page of the core. It runs in a \emph{sandboxed frame}, a separate
+page that the browser keeps apart from the core, so it cannot read the data, the login or the
+token of the user, nor touch other plugins. The frame cannot open network connections either.
+The only way out is a private message channel towards the core, set up with a short handshake.
 
 \begin{figure}[H]
   \centering
-  \resizebox{\linewidth}{!}{%
+  \resizebox{0.95\linewidth}{!}{%
   \begin{tikzpicture}
-    \lifeline{0}{0}{-10.4}{PluginFrame (core)}
-    \lifeline{4.6}{0}{-10.4}{Plugin iframe (SDK)}
-    \lifeline{9.2}{0}{-10.4}{PluginBridge (core)}
-    \lifeline{13.4}{0}{-10.4}{API + database}
+    \lifeline{0}{0}{-9.4}{Core client}
+    \lifeline{5.6}{0}{-9.4}{Plugin}
+    \lifeline{11.2}{0}{-9.4}{Core server}
 
-    \seqmsg{0}{4.6}{-1.1}{creates the sandboxed iframe (\texttt{srcdoc})\\the page loads the bundle from the plugin server}
-    \seqmsg{4.6}{0}{-2.1}{\texttt{postMessage \{ready, contractVersion: 1\}}}
-    \seqmsg{0}{4.6}{-3.1}{\texttt{postMessage \{init, context\}} + \texttt{MessagePort}}
-    \seqmsg[dashed]{0}{9.2}{-4.0}{creates the bridge on the other end of the port}
-    \seqmsg{4.6}{9.2}{-5.0}{\texttt{\{request, id: 1, storage.get, key\}}}
-    \seqmsg{9.2}{13.4}{-6.0}{\texttt{GET /me/plugins/todo/data/items}\\(Bearer token)}
-    \seqmsg[dashed]{13.4}{9.2}{-7.0}{\texttt{\{value\}}}
-    \seqmsg[dashed]{9.2}{4.6}{-8.0}{\texttt{\{response, id: 1, ok, result\}}}
-    \seqmsg{4.6}{9.2}{-9.0}{\texttt{\{mounted\}}}
-    \seqmsg{9.2}{0}{-10.0}{mounted(), so the 8 s timer stops and the plugin is shown}
+    \seqmsg{0}{5.6}{-1.1}{opens an isolated frame and loads the plugin}
+    \seqmsg{5.6}{0}{-2.1}{\emph{ready}, with its contract version}
+    \seqmsg{0}{5.6}{-3.1}{\emph{init}, with a private channel}
+    \seqmsg{5.6}{0}{-4.1}{\emph{request}, for example ``read my saved data''}
+    \seqmsg{0}{11.2}{-5.1}{call on behalf of the user}
+    \seqmsg[dashed]{11.2}{0}{-6.1}{data}
+    \seqmsg[dashed]{0}{5.6}{-7.1}{\emph{response}}
+    \seqmsg{5.6}{0}{-8.1}{\emph{mounted}}
+    \node[note] at (0,-8.9) {the plugin is shown};
   \end{tikzpicture}}
-  \caption{Handshake and first storage request of a plugin (here the To-do List).}
+  \caption{The handshake of a plugin and its first request.}
   \label{fig:handshake}
 \end{figure}
 
-\begin{enumerate}
-  \item The core creates the iframe and starts an 8-second timer.
-  \item The SDK runtime, inside the iframe, posts \code{ready} with its contract version to the
-        parent window.
-  \item The core accepts \code{ready} only from \emph{its own} iframe and only for the version it
-        speaks. It then creates a \code{MessageChannel}, keeps one end for the bridge and sends
-        the other end to the plugin with the \code{init} message.
-  \item The runtime builds the \code{ctx} object (\code{storage}, \code{net}) on top of the port
-        and calls \code{mount(root, ctx)} of the plugin.
-  \item Every \code{ctx.storage} or \code{ctx.net} call becomes a \code{request} with an id.
-        The bridge checks it, calls the API and answers with a \code{response} with the same id.
-  \item When \code{mount} has finished, the runtime sends \code{mounted}, and the core stops
-        the timer and shows the plugin. Uncaught errors of the plugin page are sent as
-        \code{error} messages.
-\end{enumerate}
+When the plugin is ready it says so, together with the version of the contract it speaks. The
+core answers only to its own frame and only for a version it supports, and hands over the
+private channel. From then on every request of the plugin goes through that channel, and the
+core already knows which plugin sits at the other end, so a plugin can only ever reach its own
+data. When the plugin has drawn itself it sends \emph{mounted} and appears in its slot.
 
-If the plugin does not send \code{mounted} within 8 seconds, or reports an error while starting,
-the core removes the iframe and shows a ``HAS STOPPED'' window with the error and a RELOAD
-button, only in that slot. An error reported \emph{after} the start (for example in a click
-handler) is shown as a dismissible warning on top of the running plugin.
+If the plugin does not start within a few seconds, or fails while starting, the core removes the
+frame and shows an error window with a reload button, only in that slot. Errors that happen
+later, for example after a click, appear as a warning on top of the running plugin.
 
 \screenshot{plugin-crashed.png}{A plugin that stopped. Only its slot shows the error, while the rest of the dashboard keeps working.}
 
-\subsection{Security architecture}
+\subsection{Security}
 \label{sec:security}
 
-Security (AC6) is handled in several layers.
+Security is handled in several layers.
 
 \begin{itemize}
-  \item \textbf{Authentication} is delegated to Keycloak with OpenID Connect, \emph{Authorization
-        Code flow with PKCE}. The application never sees a password, and the API receives a
-        signed JSON Web Token (JWT) valid for 5 minutes and renewed by the client.
-  \item \textbf{Authorization} happens on the server. A global guard of the API rejects every
-        request without a valid token (401) unless the endpoint is explicitly marked
-        \code{@Public()}, and endpoints marked \code{@Roles('admin')} also need the role (403).
-        The guards of the client only hide pages and are not a security measure.
-  \item \textbf{Data isolation} comes from the fact that the user is always taken from the
-        verified token, never from the request, and the plugin id from the core, which knows
-        which iframe owns a port. The API also serves the data of a plugin only if the user
-        installed it and it is enabled.
-  \item \textbf{Plugin isolation} relies on the sandboxed iframe with an opaque origin, a CSP
-        without network access and a private port, with at most 20 pending requests per plugin
-        and values of at most 100 KB.
-  \item \textbf{Internet access for plugins} goes through a proxy in the API, which allows only
-        HTTPS and only the hosts declared in the manifest and allowed in the catalog. It follows
-        no redirects, accepts small bodies only, stops after 8 seconds, allows 30 requests per
-        minute per user and plugin and keeps GET answers in a cache for one minute.
-  \item \textbf{Account protection} in Keycloak combines a password policy (8--64 characters,
-        upper and lower case, a digit, a symbol, not the username, not one of the last 3) with a
-        temporary lockout after wrong passwords (Section~\ref{sec:accounts}).
-  \item \textbf{Suspension} is immediate, because Keycloak disables the account and closes its
-        sessions and the API refuses even the tokens issued before the suspension.
-  \item \textbf{SQL injection} is prevented by always using query parameters (\code{\$1},
-        \code{\$2}, \dots), never string concatenation.
+  \item \textbf{Authentication} is delegated to a standard identity provider, so the application
+        never sees a password and receives only short-lived signed tokens.
+  \item \textbf{Authorization} happens on the server, which checks the token and the role of every
+        request. The client only hides the pages a user cannot use.
+  \item \textbf{Data isolation} comes from taking the user always from the verified token and the
+        plugin always from the core, never from what the request says.
+  \item \textbf{Plugin isolation} comes from the sandboxed frame, which has no access to the core,
+        to other plugins or to the network.
+  \item \textbf{Internet access for plugins} goes through the core server, which allows only the
+        websites declared by each plugin and limits size, time and number of requests.
+  \item \textbf{Account protection} combines strong password rules with a temporary lock after
+        too many wrong passwords, and suspending an account takes effect immediately.
 \end{itemize}
 
 \subsection{Main design decisions}
 
 \begin{description}[style=nextline]
-  \item[Sandboxed iframes for the plugins]
-    Alternatives such as loading plugins as JavaScript modules in the same page or with Module
-    Federation would be lighter, but a broken or malicious plugin could then crash the page or
-    read the token of the user. Iframes give real fault and data isolation (AC3, AC6) at the
-    cost of a message protocol, which the SDK hides from the plugin authors.
+  \item[Sandboxed frames for the plugins]
+    Loading plugins directly in the page of the core would be lighter, but a broken or malicious
+    plugin could then crash the page or read the token of the user. Frames give real fault and
+    data isolation at the cost of a message protocol, which the SDK hides from plugin authors.
   \item[Plugins loaded at runtime from a plugin server]
     The core never contains plugin code, so adding or updating a plugin does not require
-    rebuilding or redeploying the core (AC1).
-  \item[A small, versioned message protocol]
-    The contract is the most delicate part of a microkernel (CH1). It is kept small (five
-    methods), every message is validated on both sides, and only breaking changes increase the
-    version. The contract was extended once, with \code{net.fetch} for the plugins that need
-    internet data, in a backward-compatible way, so version 1 is still valid and no existing
-    plugin had to change.
-  \item[Keycloak instead of a hand-written login]
-    Password storage, policies, lockout, token signing and role management are delicate to write
-    correctly, and a standard identity provider offers all of them already tested. The pages
-    are restyled with a custom theme so that the user does not notice they left the site.
+    rebuilding or redeploying the core.
+  \item[A small, versioned contract]
+    The contract is the most delicate part of a microkernel. It is kept
+    small, every message is checked on both sides, and the version changes only for breaking
+    changes. It was extended once, with internet access for the plugins, without breaking any
+    existing plugin.
+  \item[An identity provider instead of a hand-written login]
+    Password storage, policies, lockout and tokens are delicate to write correctly, and a
+    standard identity provider offers all of them already tested. Its pages are restyled so the
+    user does not notice leaving the site.
   \item[Plain SQL instead of an ORM]
-    The rules of the community features (one rating, one vote) are guaranteed by database
-    constraints and transactions (AC7). Writing the SQL explicitly keeps these guarantees
-    visible and easy to check.
+    The community rules, one rating and one vote per user, are guaranteed by database
+    constraints and transactions, and writing the SQL explicitly keeps these guarantees visible.
   \item[Fixed slots instead of a free grid]
-    Six slots of the same size make the dashboard simpler to use (C6, AC8) and to store, and
-    plugins are designed to fit one slot.
+    Six slots of the same size make the dashboard simpler to use and to store, and plugins are
+    designed to fit one slot.
 \end{description}
 
 % =====================================================================
@@ -735,16 +586,15 @@ Security (AC6) is handled in several layers.
     \toprule
     \rowcolor{wreddeep}\hd{Area} & \hd{Technology} & \hd{Used for} \\
     \midrule
-    Language & TypeScript 6 & all the code (client, server, SDK, plugins) \\
-    Client & Angular 22 & the core client (single-page application) \\
-    Server & NestJS 12 on Node.js 24 & the core server (REST API) \\
-    Database & PostgreSQL 17, \code{pg} driver & application data, plain SQL \\
-    Identity & Keycloak 26, \code{keycloak-js}, \code{jose} & login, roles, tokens, password policy \\
-    Login theme & Keycloakify 11 (React + Vite) & the Widgety look on the Keycloak pages \\
-    Plugins & Vite 8 (library mode) & building each plugin into one ES module \\
-    Email & \code{@nestjs/mail}, Mailpit & credentials of the new accounts \\
+    Language & TypeScript 6 & all the code \\
+    Client & Angular 22 & the core client \\
+    Server & NestJS 12 on Node.js 24 & the core server, a REST API \\
+    Database & PostgreSQL 17 with the \code{pg} driver & application data, in plain SQL \\
+    Identity & Keycloak 26, \code{keycloak-js}, \code{jose} & login, roles, tokens, password rules \\
+    Login theme & Keycloakify 11, React & the Widgety look on the Keycloak pages \\
+    Plugins & Vite 8 & building each plugin into one file \\
+    Email & \code{@nestjs/mail}, Mailpit & sending the credentials of new accounts \\
     Testing & Vitest, jsdom, Supertest & unit, contract and end-to-end tests \\
-    Quality & oxlint, Prettier & linting and formatting \\
     Environment & Docker, Docker Compose & the whole development environment \\
     Repository & npm workspaces & one repository for apps, SDK and plugins \\
     \bottomrule
@@ -754,410 +604,114 @@ Security (AC6) is handled in several layers.
 \end{table}
 
 \subsection{TypeScript everywhere}
-\textbf{How.} The client, the server, the SDK and the plugins are all written in TypeScript,
-in one repository managed with npm workspaces (\code{apps/*}, \code{packages/*},
-\code{plugins/*}).
-\textbf{Why.} The message protocol is defined once (\path{packages/plugin-sdk/src/protocol.ts})
-and type-checked on both sides, so if the core and a plugin disagree on a message the compiler
-says so. A single language also keeps the project manageable for one person (CH4, AC4).
+\textbf{How.} The client, the server, the SDK and the plugins are all written in TypeScript, in
+one repository managed with npm workspaces.
+\textbf{Why.} The messages of the contract are defined once and checked by the compiler on both
+sides, so the core and a plugin cannot silently disagree. One language also keeps the project
+manageable for one person.
 
-\subsection{Angular (core client)}
-\textbf{How.} The client is an Angular 22 application with standalone components, \emph{signals}
-for the state, zoneless change detection, \code{OnPush} components, the built-in control flow
-(\code{@if}, \code{@for}) and lazy-loaded routes. Shared state lives in small injectable
-\emph{stores} (plugins, roadmap, profile, admin users). HTTP calls go through \code{HttpClient}
-with a functional interceptor that adds the token, and route guards hide the admin and profile
-pages. The pixel-art look is written in SCSS with shared mixins, while animations use Angular's
-\code{animate.enter}/\code{animate.leave} and CSS keyframes.
-\textbf{Why.} Angular gives a clear structure (components, dependency injection, router, HTTP)
-out of the box, is TypeScript-first and has strong tooling, which suits an application with
-several pages and a non-trivial host for the plugins.
+\subsection{Angular for the core client}
+\textbf{How.} The client uses standalone components, signals for the state, lazy-loaded pages
+and small shared stores for plugins, roadmap, profile and users. An HTTP interceptor adds the
+token to every call. The pixel-art look is written in SCSS, with animations when windows open
+and close.
+\textbf{Why.} Angular offers components, dependency injection, routing and HTTP out of the box,
+which suits an application with several pages and a non-trivial host for the plugins.
 
-\subsection{NestJS on Node.js (core server)}
-\textbf{How.} The API is a NestJS 12 application (ES modules, Express adapter) organised in
-the modules \code{Auth}, \code{Users}, \code{Plugins}, \code{Roadmap}, \code{Admin} and
-\code{Database}. Controllers declare the routes, services contain the logic, a global guard
-handles authentication and roles, and decorators (\code{@Public}, \code{@Roles},
-\code{@CurrentUser}) make the rules visible on each route. In development it runs with
-\code{nest start --watch}, so every saved change restarts it.
-\textbf{Why.} NestJS brings modules and dependency injection to the server, with the same
-concepts as Angular. Guards and decorators make the security rules explicit and testable, and
-services can be unit-tested with fake dependencies.
+\subsection{NestJS for the core server}
+\textbf{How.} The API is split into modules for authentication, users, plugins, roadmap,
+administration and database. Controllers declare the routes, services hold the logic, and one
+global guard checks every request, with decorators that state the rule of each route.
+\textbf{Why.} NestJS brings to the server the same ideas as Angular, and guards and decorators
+make the security rules explicit and easy to test.
 
 \subsection{PostgreSQL with plain SQL}
-\textbf{How.} The application data lives in PostgreSQL 17 and is accessed with the \code{pg}
-driver through a small \code{DatabaseService} (a connection pool, \code{query()} and
-\code{transaction()}). The schema is created by numbered SQL migrations
-(\path{apps/api/db/migrations/}), applied in order by a short script
-(\path{apps/api/db/migrate.js}) at every start of the API; each migration runs in a transaction
-and is recorded in a \code{schema\_migrations} table. The plugin data is stored as
-\code{jsonb}, so the core never needs to know its format.
-\textbf{Why.} Primary keys, unique and check constraints and row locks are the strongest
-guarantee for the community rules (AC7), because they hold even with concurrent requests. Plain
-SQL keeps those queries explicit, and an ORM was considered unnecessary for a schema of seven
-tables.
+\textbf{How.} The API talks to PostgreSQL through a small database service with a connection pool
+and transactions. The schema is built by numbered SQL migrations applied at every start, and the
+data of the plugins is stored as JSON, so the core never needs to know its format.
+\textbf{Why.} Keys, constraints and row locks guarantee the community rules even with concurrent
+requests, and an ORM was unnecessary for seven tables.
 
-\subsection{Keycloak, keycloak-js and jose (identity)}
-\textbf{How.} Keycloak 26 manages the realm \code{widgety}, which contains the users, the roles
-\code{user}, \code{admin} and \code{main-admin}, the public client \code{widgety-web} (used by
-the browser, with PKCE) and the confidential client \code{widgety-api} (used by the API to
-manage accounts).
-The realm is imported from \path{infra/keycloak/widgety-realm.json} at the first start. In the
-browser, \code{keycloak-js} performs the redirects, keeps the token and renews it. On the
-server, \code{jose} verifies the signature of each token with the public keys of the realm
-(JWKS), downloaded once and cached.
+\subsection{Keycloak and Keycloakify for identity}
+\textbf{How.} Keycloak holds the users, the roles and the password rules. In the browser
+\code{keycloak-js} performs the login redirect and renews the token, while on the server
+\code{jose} verifies each token with the public keys of Keycloak. The Keycloak pages are replaced
+by a theme written in React with Keycloakify, in the style of the site.
 \textbf{Why.} Authentication is security-critical, and an established identity provider gives
-hashed passwords, password policies, lockout, sessions and signed tokens without writing them by
-hand. The API also stays stateless.
+hashed passwords, lockout, sessions and signed tokens without writing them by hand. The theme
+makes the login look like part of Widgety.
 
-\subsection{Keycloakify (login theme)}
-\textbf{How.} The pages served by Keycloak (login, registration, new password, errors) are a
-theme written in React with Keycloakify 11, in \path{apps/keycloak-theme}. The theme reuses the
-look of the site (retro background, pixel windows, fonts) and adds live password rules on the
-registration and new-password pages and a ``LOGIN LOCKED'' notice with a countdown. It is
-compiled into a \code{.jar} file that Keycloak loads at start-up.
-\textbf{Why.} Without it, users would see Keycloak's default pages in the middle of the
-application. With it, the login looks like part of Widgety while the passwords stay in Keycloak.
+\subsection{Vite for the plugins}
+\textbf{How.} Each plugin is built into a single JavaScript file, with its CSS included, and the
+plugin server rebuilds it when its files change.
+\textbf{Why.} A plugin must be one file that its frame can load from a URL, and Vite builds it in
+a fraction of a second.
 
-\subsection{Vite (plugin bundles)}
-\textbf{How.} Each plugin is built by Vite in library mode into a single ES module
-(\path{dist/index.js}), and its CSS is imported as a string and injected by the SDK. The plugin
-server calls Vite's build API for every plugin folder and rebuilds a plugin when its files or the
-SDK change.
-\textbf{Why.} A plugin must be one file that the iframe can load from a URL. Vite builds it in a
-fraction of a second and is also the base of the Angular and Keycloakify builds.
+\subsection{Vitest, jsdom and Supertest for the tests}
+\textbf{How.} All the suites run on Vitest. Plugins and SDK are tested in a simulated browser
+with a fake core, the API services with fake dependencies, and the whole API end to end with
+Supertest against the real database and Keycloak.
+\textbf{Why.} One fast test runner works for every part of the repository.
 
-\subsection{Vitest, jsdom and Supertest (tests)}
-\textbf{How.} All the test suites run on Vitest. The plugins and the SDK are tested in a jsdom
-environment with a fake core, and the services of the API are unit-tested with fake database
-and Keycloak clients. The end-to-end tests of the API use Supertest against the real database
-and the real Keycloak. The Angular tests run on Vitest through the Angular unit-test builder.
-\textbf{Why.} Every part of the repository uses the same test runner, which is fast and
-TypeScript-native.
-
-\subsection{Email with @nestjs/mail and Mailpit}
-\textbf{How.} When an administrator creates an account, the API emails the username and the
-temporary password with \code{@nestjs/mail}. The transport is configured from environment
-variables. In development it is Mailpit, a fake mailbox at \url{http://localhost:8025}, while
-with an SMTP server (for example Gmail with an app password) the emails reach real inboxes. The
-admin panel tells which mode is active.
-\textbf{Why.} Emails can be tested without sending anything outside the computer.
-
-\subsection{Docker and Docker Compose}
-\textbf{How.} The whole development environment is described in \path{docker-compose.yml}
-(Section~\ref{sec:containers}). The source code is mounted into the containers, so saved
-changes are picked up at once.
-\textbf{Why.} One command starts the database, the identity provider, the API, the web app and
-the plugin server with the right versions on any computer, without installing Node.js,
-PostgreSQL or Java locally.
+\subsection{Docker Compose for the environment}
+\textbf{How.} The database, Keycloak, the API, the web app and the plugin server are containers
+described in one file. The source code is shared with the containers, so saved changes are picked
+up at once.
+\textbf{Why.} One command starts everything with the right versions on any computer, without
+installing Node.js, PostgreSQL or Java.
 
 \subsection{Other tools and resources}
 \begin{itemize}
   \item \textbf{oxlint} and \textbf{Prettier} for linting and formatting the API.
-  \item \textbf{pixelarticons} (MIT licence), the source of the plugin icons. A script of the SDK
-        (\code{widgety-icon}) recolours them in the Widgety palette with a pixel shadow.
-  \item \textbf{Google Fonts}, with \emph{Press Start 2P}, \emph{VT323} and \emph{DotGothic16}
-        for the pixel look.
-  \item \textbf{VOICEVOX}, a speech synthesis engine used offline in an optional container to
-        generate the voice clips of the Timer plugin.
-  \item \textbf{External data APIs} that the plugins reach through the core, namely AniList
-        (GraphQL) for Anime \& Manga and Trenitalia's \emph{lefrecce} service for Trains.
+  \item \textbf{pixelarticons}, the source of the plugin icons, recoloured in the Widgety palette
+        by a small script of the SDK.
+  \item \textbf{Google Fonts}, with Press Start 2P, VT323 and DotGothic16 for the pixel look.
+  \item \textbf{VOICEVOX}, a speech synthesis engine used offline to generate the voice of the
+        Timer.
+  \item \textbf{External data}, AniList for Anime \& Manga and Trenitalia for Trains, reached by
+        the plugins through the core.
 \end{itemize}
 
 % =====================================================================
-\section{Containers}
-\label{sec:containers}
+\section{Implementation}
+\label{sec:code}
 % =====================================================================
 
-The development environment is defined in \path{docker-compose.yml} and made of nine services.
-Six of them run all the time, two run once at start-up and exit, and one is started only on
-demand.
+This section goes from the concepts of Section~\ref{sec:architecture} to the actual code,
+following the path of a plugin from its contract to the database. The listings are shortened,
+and the full files are in the repository.
 
-\begin{table}[H]
-  \centering
-  \small
-  \begin{tabularx}{\textwidth}{@{}P{2.4cm}P{4.6cm}P{1.6cm}L@{}}
-    \toprule
-    \rowcolor{wreddeep}\hd{Service} & \hd{Image} & \hd{Port} & \hd{Role} \\
-    \midrule
-    \code{postgres}       & \code{postgres:17-alpine}            & 5433 & databases \code{widgety} and \code{keycloak} \\
-    \code{keycloak}       & \code{quay.io/keycloak/keycloak:26.0.7} & 8080 & identity provider \\
-    \code{keycloak-theme} & \code{widgety-theme-builder} (local) & --   & builds the login theme, then exits \\
-    \code{deps}           & \code{widgety-dev} (local)           & --   & installs the npm packages, then exits \\
-    \code{api}            & \code{widgety-dev} (local)           & 3000 & core server (NestJS) \\
-    \code{plugins}        & \code{widgety-dev} (local)           & 4300 & builds and serves the plugins \\
-    \code{web}            & \code{widgety-dev} (local)           & 4200 & core client (Angular dev server) \\
-    \code{mailpit}        & \code{axllent/mailpit}               & 8025 & development mailbox \\
-    \code{voicevox}       & \code{voicevox/voicevox\_engine}      & 50021 & only for the Timer voices (on demand) \\
-    \bottomrule
-  \end{tabularx}
-  \caption{The services of Docker Compose (host ports, configurable in \texttt{.env}).}
-  \label{tab:services}
-\end{table}
-
-\begin{figure}[H]
-  \centering
-  \begin{tikzpicture}[svc/.style={wbox, minimum width=24mm, font=\footnotesize}]
-    \node[svc, fill=infrafill] (pg)    at (0,3)     {\textbf{postgres}};
-    \node[svc, fill=infrafill] (deps)  at (5.2,3)   {\textbf{deps}\\\scriptsize one-shot};
-    \node[svc, fill=infrafill] (mail)  at (10.2,3)  {\textbf{mailpit}};
-    \node[svc, fill=corefill]  (api)   at (1.6,1.3) {\textbf{api}};
-    \node[svc, fill=corefill]  (web)   at (4.3,1.3) {\textbf{web}};
-    \node[svc, fill=plugfill]  (plug)  at (7.0,1.3) {\textbf{plugins}};
-    \node[svc, fill=infrafill] (theme) at (9.7,1.3) {\textbf{keycloak-theme}\\\scriptsize one-shot};
-    \node[svc, fill=infrafill] (kc)    at (6.8,-0.4){\textbf{keycloak}};
-    \node[svc, dashed, fill=white] (vv) at (10.2,-0.4) {\textbf{voicevox}\\\scriptsize profile \texttt{tools}};
-    \draw[arr] (pg) -- node[lbl] {healthy} (api);
-    \draw[arr] (deps) -- (api);
-    \draw[arr] (deps) -- (web);
-    \draw[arr] (deps) -- (plug);
-    \draw[arr] (deps) -- node[lbl] {completed} (theme);
-    \draw[arr] (theme) |- node[lbl, pos=0.25] {completed} (kc.east);
-    \draw[arr] (pg.south) |- node[lbl, pos=0.75] {healthy} (kc.west);
-  \end{tikzpicture}
-  \caption{Start-up order of the services. An arrow from A to B means that B waits for A.}
-  \label{fig:compose}
-\end{figure}
-
-\subsection{Shared development image}
-
-The Node.js services (\code{deps}, \code{api}, \code{plugins}, \code{web}) share one image,
-\code{widgety-dev} (\path{infra/docker/dev.Dockerfile}), which contains Node.js 24 on Debian
-slim with a few system tools. The code is \emph{not} copied into the image. The repository is
-bind-mounted at \path{/workspace} instead, so every change saved in the editor is visible at
-once inside the containers. The \code{node\_modules} folders live in named Docker volumes,
-which are faster than a folder shared with Windows and do not clash with packages installed on
-the host.
-
-\begin{lstlisting}[language=yaml, caption={The shared definition of the Node.js services (docker-compose.yml, shortened).}, label=lst:anchor]
-x-node-dev: &node-dev
-  build:
-    context: .
-    dockerfile: infra/docker/dev.Dockerfile
-  image: widgety-dev
-  init: true
-  working_dir: /workspace
-  volumes:
-    - .:/workspace                     # the repository (hot reload)
-    - node_modules:/workspace/node_modules
-    - web_node_modules:/workspace/apps/web/node_modules
-    - api_node_modules:/workspace/apps/api/node_modules
-    - theme_node_modules:/workspace/apps/keycloak-theme/node_modules
-
-  api:
-    <<: *node-dev
-    command: sh -c "npm run db:migrate -w apps/api && npm run start:dev -w apps/api"
-    ports:
-      - "${API_PORT:-3000}:3000"
-    depends_on:
-      deps:     { condition: service_completed_successfully }
-      postgres: { condition: service_healthy }
-\end{lstlisting}
-
-\subsection{The services one by one}
-
-\paragraph{postgres -- the database server.}
-This is PostgreSQL 17 (Alpine image), with its data in the persistent volume
-\code{postgres-data}. The database \code{widgety} is created from the environment variables, and
-a script in \path{infra/postgres/init/} creates a second database, \code{keycloak}, the first
-time the volume is created. A health check (\code{pg\_isready}) tells the other services when
-the server is ready. One database server is enough for both the application and Keycloak, and
-keeping two separate databases means that authentication data and application data never mix.
-The host port is 5433 because 5432 is often taken by a local PostgreSQL.
-
-\paragraph{keycloak -- the identity provider.}
-Keycloak 26 runs in development mode (\code{start-dev --import-realm}) and stores its data in
-the \code{keycloak} database. At the first start it imports the realm from
-\path{infra/keycloak/widgety-realm.json}, with the clients, the roles, the password policy, the
-lockout settings and the two development accounts. The same folder contains
-\path{update-realm.sh}, which applies the newer settings to a realm imported before them.
-Keycloak loads the Widgety theme from
-\path{apps/keycloak-theme/dist_keycloak/widgety-theme.jar}, so it waits for
-\code{keycloak-theme} to finish, and the variable \code{WIDGETY\_API\_URL} tells the theme where
-the API is (for the ``login locked'' notice). Authentication is delegated to this standard
-component for the reasons explained in Section~\ref{sec:accounts}.
-
-\paragraph{keycloak-theme -- builds the login theme (one-shot).}
-This container uses an image with Node.js, Maven and a JDK (\path{infra/docker/theme.Dockerfile}).
-It runs \code{npm run build-keycloak-theme}, which compiles the React theme with Vite and
-packages it into a \code{.jar} with Maven, and then it exits. A volume keeps the Maven cache.
-Keycloak themes are Java archives, and building them in a container avoids installing Java and
-Maven on the computer.
-
-\paragraph{deps -- installs the dependencies (one-shot).}
-It runs \code{npm install} for the whole workspace into the named volumes and then exits. The
-other Node.js services start only when the dependencies are in place
-(\code{service\_completed\_successfully}). The same service is used to add packages, for example
-with \code{docker compose run --rm deps npm install <package> -w apps/api}.
-
-\paragraph{api -- the core server.}
-This is the NestJS API on port 3000, the server part of the core. When it starts it first
-applies the pending database migrations and then runs in watch mode. Its environment contains
-the database URL, the internal and public addresses of Keycloak, the secret of the
-\code{widgety-api} client, the address of the web app (for CORS) and the email settings.
-
-\paragraph{plugins -- the plugin server.}
-A small Node.js server, \path{infra/plugin-server/server.mjs}, listening on port 4300. It finds
-every folder with a \code{plugin.json} under \path{plugins/}, builds it with Vite and rebuilds
-it when its files or the SDK change. It checks for changes every 1.5 seconds, which also works
-with Docker on Windows. It serves \code{GET /plugins} (the list of the manifests) and
-\code{GET /plugins/<id>/<file>} (bundle, manifest, icon) with the header
-\code{Access-Control-Allow-Origin: *}, because sandboxed plugin pages have an opaque origin.
-It plays the role of the place where plugins are published, like a CDN, so the core never
-contains plugin code.
-
-\paragraph{web -- the core client.}
-The Angular development server on port 4200 serves the single-page application with live
-reload. It is started with \code{ng serve --host 0.0.0.0 --poll 1000}, because polling is
-needed to see file changes through a Docker bind mount on Windows.
-
-\paragraph{mailpit -- the development mailbox.}
-Mailpit receives every email sent by the API on SMTP port 1025 (reachable only inside the
-Docker network) and shows it at \url{http://localhost:8025}. This way emails can be tested
-without a real mail server and without sending anything outside the computer.
-
-\paragraph{voicevox -- speech synthesis (on demand).}
-The VOICEVOX engine belongs to the Compose profile \code{tools}, so it does not start with
-\code{docker compose up}. It is used only by \path{plugins/timer/scripts/make-voices.mjs} to
-regenerate the voice clips of the Timer, which are then part of the plugin.
-
-\subsection{Data and configuration}
-
-\begin{itemize}
-  \item \textbf{Volumes.} \code{postgres-data} holds the two databases (application and
-        Keycloak), the \code{*node\_modules} volumes hold the dependencies and
-        \code{maven-cache} holds the Maven downloads. Data survives \code{docker compose down},
-        and only \code{docker compose down -v} deletes it.
-  \item \textbf{Configuration.} Ports, database credentials, the Keycloak console account, the
-        secret of the API client and the optional SMTP settings are read from \path{.env}, created
-        from \path{.env.example}. The \path{.env} file is not committed.
-\end{itemize}
-
-% =====================================================================
-\section{Getting started and useful commands}
-\label{sec:commands}
-% =====================================================================
-
-The only prerequisite is \textbf{Docker Desktop}, running. All commands are run from the root
-folder of the project.
-
-\begin{lstlisting}[language=bash, caption={First start.}]
-cp .env.example .env            # first time only
-docker compose up -d --build    # builds the images and starts everything
-\end{lstlisting}
-
-The first start takes a few minutes (dependencies, theme, images), while the following ones take
-a few seconds.
-
-\begin{table}[H]
-  \centering
-  \small
-  \begin{tabularx}{\textwidth}{@{}P{4.3cm}L@{}}
-    \toprule
-    \rowcolor{wreddeep}\hd{Service} & \hd{Address} \\
-    \midrule
-    Web app & \url{http://localhost:4200} \\
-    API & \url{http://localhost:3000} \\
-    Keycloak admin console & \url{http://localhost:8080/admin} \\
-    Plugin server & \url{http://localhost:4300/plugins} \\
-    Mailpit (development emails) & \url{http://localhost:8025} \\
-    PostgreSQL & \code{localhost:5433}, database \code{widgety} \\
-    \bottomrule
-  \end{tabularx}
-  \caption{Addresses in development.}
-  \label{tab:addresses}
-\end{table}
-
-\begin{table}[H]
-  \centering
-  \small
-  \begin{tabularx}{\textwidth}{@{}P{2.7cm}P{2.6cm}L@{}}
-    \toprule
-    \rowcolor{wreddeep}\hd{Account} & \hd{Password} & \hd{Where} \\
-    \midrule
-    \code{admin} & \code{1234} & web app, main administrator \\
-    \code{mentaldora} & \code{1234} & web app, normal user \\
-    \code{admin} & \code{admin} & Keycloak admin console (a different account) \\
-    \bottomrule
-  \end{tabularx}
-  \caption{Development accounts (only for the local environment). New passwords must follow the
-           password policy; these two were preloaded before it.}
-  \label{tab:accounts}
-\end{table}
-
-\begin{table}[H]
-  \centering
-  \footnotesize
-  \begin{tabularx}{\textwidth}{@{}P{8.6cm}L@{}}
-    \toprule
-    \rowcolor{wreddeep}\hd{Command} & \hd{What it does} \\
-    \midrule
-    \code{docker compose up -d --build} & start everything (rebuilding images if needed) \\
-    \code{docker compose down} & stop everything; data is kept \\
-    \code{docker compose ps -a} & state of the containers \\
-    \code{docker compose logs -f api} & follow the logs of a service (\code{web}, \code{keycloak}, \dots) \\
-    \code{docker compose restart api web} & restart the API and the web app \\
-    \code{docker compose down -v} & stop and \textbf{delete all data} (databases, accounts) \\
-    \code{docker compose exec postgres psql -U widgety -d widgety} & SQL console of the database \\
-    \code{docker compose exec api npm run db:seed -w apps/api} & (re)load the plugin catalog and the roadmap \\
-    \code{docker compose run --rm keycloak-theme} then \code{docker compose restart keycloak} & rebuild the login theme \\
-    \code{docker compose exec keycloak sh /opt/keycloak/data/import/update-realm.sh} & apply the newer realm settings to an existing Keycloak \\
-    \code{docker compose run --rm deps npm install <pkg> -w apps/api} & add a dependency (then restart the service) \\
-    \bottomrule
-  \end{tabularx}
-  \caption{Most useful commands. From Git Bash, prefix the \texttt{update-realm.sh} command with \texttt{MSYS\_NO\_PATHCONV=1}.}
-  \label{tab:commands}
-\end{table}
-
-% =====================================================================
-\section{Project structure}
-\label{sec:structure}
-% =====================================================================
+\subsection{Repository structure}
 
 \begin{lstlisting}[caption={Main folders of the repository.}, label=lst:tree]
 widgety/
 |-- apps/
-|   |-- api/                 core server (NestJS)
-|   |   |-- db/              SQL migrations, seed, migration runner
-|   |   |-- src/             modules: auth, users, plugins, roadmap, admin, database
-|   |   `-- test/            end-to-end tests (real database and Keycloak)
-|   |-- web/                 core client (Angular)
-|   |   `-- src/app/
-|   |       |-- core/        auth, plugin host, stores, configuration
-|   |       |-- layout/      sidebar, login panel, retro background
-|   |       |-- pages/       dashboard, store, roadmap, admin, profile
-|   |       `-- shared/      page header, pixel art, audio, SCSS mixins
-|   `-- keycloak-theme/      Widgety theme of the Keycloak pages (Keycloakify)
+|   |-- api/                 core server
+|   |   |-- db/              database, SQL
+|   |   |-- src/             modules
+|   |   `-- test/            tests
+|   |-- web/                 core client
+|   |   `-- src/app/         pages and plugin host
+|   `-- keycloak-theme/      login pages
 |-- packages/
-|   `-- plugin-sdk/          THE PLUGIN CONTRACT: protocol, runtime, theme, test helpers
-|-- plugins/                 one folder per plugin (manifest, icon, src, tests)
-|   |-- timer/  todo/  flashcards/  trains/  anime-manga/
-|   `-- minesweeper/  blackjack/  baccarat/  penguin-hop/  pixel-pet/
+|   `-- plugin-sdk/          plugin contract
+|-- plugins/                 one folder per plugin
 |-- infra/
-|   |-- docker/              Dockerfiles of the development images
-|   |-- keycloak/            realm (widgety-realm.json) and update-realm.sh
-|   |-- plugin-server/       server.mjs: builds and serves the plugins
-|   `-- postgres/init/       creates the keycloak database
-|-- docs/                    this document and its images
-|-- docker-compose.yml       the development environment
-`-- .env.example             configuration template
+|   |-- docker/              Dockerfiles
+|   |-- keycloak/            Keycloak configuration
+|   |-- plugin-server/       plugin server
+|   `-- postgres/init/       database creation
+|-- docs/                    documentation
+`-- docker-compose.yml       containers
 \end{lstlisting}
 
-% =====================================================================
-\section{The code, piece by piece}
-\label{sec:code}
-% =====================================================================
+\subsection{The plugin contract and the SDK}
 
-This section walks through the most relevant parts of the code, following the path of a plugin
-from its contract to the database. The listings are shortened, and the full files are in the
-repository.
+The contract lives in the package \path{packages/plugin-sdk}. A plugin implements one small
+interface. It draws itself inside a root element and receives a context with the two services of
+the core, \code{storage} for its data and \code{net} for the internet.
 
-\subsection{The plugin contract}
-
-A plugin implements one small interface (\path{packages/plugin-sdk/src/plugin.ts}), which lets
-it draw itself inside a root element and gives it a context with the services of the core.
-
-\begin{lstlisting}[language=TypeScript, caption={The interface every plugin implements (plugin.ts, shortened).}, label=lst:contract]
+\begin{lstlisting}[language=TypeScript, caption={The interface every plugin implements, in plugin.ts.}, label=lst:contract]
 /** Data of the plugin for the current user, saved by the core. Each plugin sees only its own. */
 export interface PluginStorage {
   get<T extends JsonValue = JsonValue>(key: string): Promise<T | null>;
@@ -1181,9 +735,10 @@ export interface WidgetyPlugin {
 }
 \end{lstlisting}
 
-Every plugin describes itself with a manifest, validated by the SDK and by the contract tests.
+Every plugin also has a manifest, \code{plugin.json}, with its name, version, contract version
+and, if it needs the internet, the websites it may reach.
 
-\begin{lstlisting}[caption={The manifest of the Trains plugin (plugins/trains/plugin.json, description shortened).}, label=lst:manifest]
+\begin{lstlisting}[caption={The manifest of the Trains plugin.}, label=lst:manifest]
 {
   "id": "trains",
   "name": "Trains",
@@ -1196,10 +751,10 @@ Every plugin describes itself with a manifest, validated by the SDK and by the c
 }
 \end{lstlisting}
 
-A complete plugin can therefore be very small. The following example (illustrative, not part of
-the repository) counts clicks and remembers the count for the user.
+A complete plugin can therefore be very small. The following example, written only for this
+document, counts clicks and remembers the count for the user.
 
-\begin{lstlisting}[language=TypeScript, caption={A minimal plugin (illustrative).}, label=lst:minimal]
+\begin{lstlisting}[language=TypeScript, caption={A minimal plugin.}, label=lst:minimal]
 // src/plugin.ts
 import { definePlugin, h } from '@widgety/plugin-sdk';
 
@@ -1225,14 +780,11 @@ import plugin from './plugin';
 startPlugin(plugin);
 \end{lstlisting}
 
-\subsection{The message protocol}
+The messages of Figure~\ref{fig:handshake} are defined in \path{protocol.ts}, the only file of
+the SDK that the core imports. It lists the methods a plugin can call and provides functions that
+check the shape of every incoming message, because messages come from code that is not trusted.
 
-The protocol (\path{packages/plugin-sdk/src/protocol.ts}) is the only file that the core
-imports from the SDK. It has no dependencies, declares the methods a plugin can call with their
-parameters and results, and provides guards that check the shape of every incoming message,
-because messages come from code that is not trusted.
-
-\begin{lstlisting}[language=TypeScript, caption={The services offered by the core and the messages (protocol.ts, shortened).}, label=lst:protocol]
+\begin{lstlisting}[language=TypeScript, caption={The methods offered by the core and the messages, in protocol.ts.}, label=lst:protocol]
 /** Version of the contract. Only breaking changes increase it. */
 export const CONTRACT_VERSION = 1;
 
@@ -1253,13 +805,11 @@ export interface PluginApi {
 //   core -> plugin: { kind: 'response', id, ok: true, result } | { ..., ok: false, error }
 \end{lstlisting}
 
-\subsection{The runtime inside the plugin page}
+Plugin authors never write these messages themselves. \code{startPlugin}, the runtime of the
+SDK, performs the handshake inside the frame, builds the \code{ctx} object on top of the private
+port and reports uncaught errors to the core.
 
-\code{startPlugin} (\path{packages/plugin-sdk/src/runtime.ts}) runs inside the iframe. Plugin
-authors never write messages themselves, because the runtime performs the handshake, builds
-the \code{ctx} object on top of the port and reports uncaught errors to the core.
-
-\begin{lstlisting}[language=TypeScript, caption={The handshake on the plugin side (runtime.ts, shortened).}, label=lst:runtime]
+\begin{lstlisting}[language=TypeScript, caption={The handshake on the plugin side, in runtime.ts.}, label=lst:runtime]
 export function startPlugin(plugin: WidgetyPlugin, env = browserEnvironment()): void {
   env.addStyles(themeCss);                       // shared Widgety theme
   if (plugin.styles) env.addStyles(plugin.styles);
@@ -1286,11 +836,12 @@ export function startPlugin(plugin: WidgetyPlugin, env = browserEnvironment()): 
 
 \subsection{The plugin host in the core client}
 
-\code{PluginFrame} (\path{apps/web/src/app/core/plugins/plugin-host/plugin-frame.ts}) hosts one
-plugin. It creates the sandboxed iframe, waits for \code{ready} from \emph{that} iframe and hands
-over the port.
+On the client side, the component \code{PluginFrame} hosts one plugin. It creates the frame with
+the \code{sandbox} attribute but without \code{allow-same-origin}, so the browser treats the
+plugin page as a foreign site. It then starts an 8-second timer and accepts the \emph{ready}
+message only from that frame.
 
-\begin{lstlisting}[language=TypeScript, caption={Loading a plugin and answering its handshake (plugin-frame.ts, shortened).}, label=lst:frame]
+\begin{lstlisting}[language=TypeScript, caption={Loading a plugin and answering its handshake, in plugin-frame.ts.}, label=lst:frame]
 private load(): void {
   const iframe = document.createElement('iframe');
   // no allow-same-origin: the plugin gets an opaque origin
@@ -1317,11 +868,10 @@ protected onWindowMessage(event: MessageEvent): void {
 }
 \end{lstlisting}
 
-The page loaded in the iframe is generated by the core and adds a second wall around the
-sandbox, since its Content Security Policy allows scripts and images only from the plugin server
-and forbids every network connection.
+The page inside the frame is generated by the core and adds a second wall, a Content Security
+Policy that allows scripts only from the plugin server and forbids every network connection.
 
-\begin{lstlisting}[language=TypeScript, caption={The Content Security Policy of the plugin page (plugin-document.ts).}, label=lst:csp]
+\begin{lstlisting}[language=TypeScript, caption={The Content Security Policy of the plugin page, in plugin-document.ts.}, label=lst:csp]
 const csp = [
   "default-src 'none'",
   `script-src ${origin}`,                        // only the plugin server
@@ -1335,10 +885,12 @@ const csp = [
 ].join('; ');
 \end{lstlisting}
 
-\code{PluginBridge} is the core side of the contract for one plugin instance. The plugin id is
-fixed when the bridge is created, so a plugin cannot ask for the data of another plugin.
+Every request of the plugin arrives at a \code{PluginBridge}, created for that frame only. The
+id of the plugin is fixed when the bridge is created, so whatever a plugin writes in its
+messages, it can only ask for its own data. The bridge also checks keys and sizes, keeps at most
+20 requests waiting and turns every failure into an error answer.
 
-\begin{lstlisting}[language=TypeScript, caption={Running a request of a plugin (plugin-bridge.ts, shortened).}, label=lst:bridge]
+\begin{lstlisting}[language=TypeScript, caption={Running a request of a plugin, in plugin-bridge.ts.}, label=lst:bridge]
 private run(request: RequestMessage): Promise<unknown> {
   const params = request.params as Record<string, unknown>;
   if (request.method === 'storage.keys') return this.backend.keys(this.pluginId);
@@ -1358,15 +910,16 @@ private run(request: RequestMessage): Promise<unknown> {
 }
 \end{lstlisting}
 
-The backend used in the application, \code{PluginDataApi}, turns these calls into HTTP requests
-to \code{/me/plugins/<id>/data/<key>}, and the token is added by the HTTP interceptor. In the
-tests the backend is a fake.
+The bridge then calls the API, for example \code{/me/plugins/<id>/data/<key>}, and the HTTP
+interceptor adds the token of the user.
 
 \subsection{Authentication and roles in the API}
 
-A single global guard (\path{apps/api/src/auth/auth.guard.ts}) protects every endpoint.
+On the server, one global guard protects every endpoint. It verifies the token, creates the row
+of the user at the first access, refuses suspended accounts at once and checks the role when a
+route asks for one.
 
-\begin{lstlisting}[language=TypeScript, caption={The global guard of the API (auth.guard.ts, shortened).}, label=lst:guard]
+\begin{lstlisting}[language=TypeScript, caption={The global guard of the API, in auth.guard.ts.}, label=lst:guard]
 async canActivate(context: ExecutionContext): Promise<boolean> {
   const isPublic = this.reflector.getAllAndOverride<boolean>(IS_PUBLIC_KEY, targets) ?? false;
   const roles = this.reflector.getAllAndOverride<Role[]>(ROLES_KEY, targets) ?? [];
@@ -1392,10 +945,10 @@ async canActivate(context: ExecutionContext): Promise<boolean> {
 }
 \end{lstlisting}
 
-The routes then only have to declare their rules with decorators.
+The routes then only declare their rule with a decorator.
 
-\begin{lstlisting}[language=TypeScript, caption={Declaring access rules on the routes (plugins and roadmap controllers, shortened).}, label=lst:decorators]
-@Public()                                   // guests can browse the store (U1)
+\begin{lstlisting}[language=TypeScript, caption={Access rules on the routes, from the plugins and roadmap controllers.}, label=lst:decorators]
+@Public()                                   // guests can browse the store
 @Get('plugins')
 list(@CurrentUser() user?: AuthUser) { return this.catalog.list(user); }
 
@@ -1411,13 +964,13 @@ create(@CurrentUser() user: AuthUser, @Body() body: { title?: unknown; descripti
 }
 \end{lstlisting}
 
-\subsection{Plugin data on the server}
+\subsection{Plugin data, ratings and votes}
 
-\code{PluginDataService} stores the values of the plugins. The user comes from the token, the
-plugin id from the core, and every operation first checks that the user installed that plugin and
-that it is enabled.
+The values of the plugins are saved per user, plugin and key. Every operation first checks that
+the user installed that plugin and that it is enabled, and all queries use parameters, never
+string concatenation, which rules out SQL injection.
 
-\begin{lstlisting}[language=TypeScript, caption={Saving a value of a plugin (plugin-data.service.ts, shortened).}, label=lst:data]
+\begin{lstlisting}[language=TypeScript, caption={Saving a value of a plugin, in plugin-data.service.ts.}, label=lst:data]
 async set(user: AuthUser, pluginId: string, key: string, value: unknown): Promise<void> {
   const json = toJson(value);                     // at most 100 KB
   await this.assertInstalled(user, pluginId);
@@ -1427,25 +980,13 @@ async set(user: AuthUser, pluginId: string, key: string, value: unknown): Promis
     [user.id, pluginId, key, json],
   );
 }
-
-private async assertInstalled(user: AuthUser, pluginId: string): Promise<void> {
-  const { rowCount } = await this.db.query(
-    `SELECT 1 FROM installations i JOIN plugins p ON p.id = i.plugin_id
-      WHERE i.user_id = $1 AND i.plugin_id = $2 AND p.enabled`,
-    [user.id, pluginId],
-  );
-  if (!rowCount) throw new ForbiddenException('Plugin not installed');
-}
 \end{lstlisting}
 
-\subsection{Data integrity of ratings and votes}
+A rating is saved with a single statement that inserts it only for an installed plugin. The
+primary key turns a second rating into an update, even when two requests arrive together, and
+the average is never stored but always computed from the ratings.
 
-A rating is saved with a single statement, which inserts it only if the plugin is installed and
-enabled. The primary key \code{(user\_id, plugin\_id)} turns a second rating into an update,
-even when two requests arrive at the same time. The average is never stored and is always
-computed from the rows.
-
-\begin{lstlisting}[language=SQL, caption={One rating per user and plugin, atomically (ratings.service.ts).}, label=lst:rating]
+\begin{lstlisting}[language=SQL, caption={One rating per user and plugin, atomically, in ratings.service.ts.}, label=lst:rating]
 INSERT INTO ratings (user_id, plugin_id, stars)
 SELECT $1::uuid, $2::varchar, $3::smallint
  WHERE EXISTS (SELECT 1 FROM installations i JOIN plugins p ON p.id = i.plugin_id
@@ -1453,10 +994,10 @@ SELECT $1::uuid, $2::varchar, $3::smallint
 ON CONFLICT (user_id, plugin_id) DO UPDATE SET stars = EXCLUDED.stars, updated_at = now();
 \end{lstlisting}
 
-Each user has one vote among the open proposals. Voting moves the vote inside a transaction that
-locks the row of the user, so two votes sent at the same time are handled one after the other.
+Voting moves the single vote of the user inside a transaction that locks the row of the user, so
+two votes sent at the same time are handled one after the other.
 
-\begin{lstlisting}[language=TypeScript, caption={Moving the vote of a user (roadmap.service.ts, shortened).}, label=lst:vote]
+\begin{lstlisting}[language=TypeScript, caption={Moving the vote of a user, in roadmap.service.ts.}, label=lst:vote]
 await this.db.transaction(async (client) => {
   // the user's row is locked until the end: their votes are handled one at a time
   await client.query('SELECT 1 FROM users WHERE id = $1 FOR UPDATE', [user.id]);
@@ -1476,11 +1017,14 @@ await this.db.transaction(async (client) => {
 
 \subsection{Internet access for the plugins}
 
-Some plugins need data from the internet (train times, the AniList database), but their page
-cannot open any connection. They call \code{ctx.net.fetch} instead, and the request travels
-through the bridge to the API, where \code{PluginNetService} makes it under strict rules.
+Plugins like Trains and Anime \& Manga need data from the internet, but their frame cannot open
+connections. They call \code{ctx.net.fetch}, and the request reaches the API, which makes it
+under strict rules. Only HTTPS is allowed, only towards the websites declared in the manifest and
+allowed in the catalog, with requests up to 20~KB, answers up to 1~MB, an 8-second timeout, no
+redirects and at most 30 requests per minute for each user and plugin. GET answers are kept for
+one minute.
 
-\begin{lstlisting}[language=TypeScript, caption={The network proxy of the plugins (plugin-net.service.ts, shortened).}, label=lst:net]
+\begin{lstlisting}[language=TypeScript, caption={The network proxy of the plugins, in plugin-net.service.ts.}, label=lst:net]
 async fetch(user: AuthUser, pluginId: string, request: NetRequest): Promise<NetResult> {
   const { url, method, body } = this.check(request);         // https only, GET or POST, <= 20 KB
   const allowed = await this.allowedHosts(user, pluginId);   // installed + enabled + hosts
@@ -1501,10 +1045,12 @@ async fetch(user: AuthUser, pluginId: string, request: NetRequest): Promise<NetR
 
 \subsection{The plugin server}
 
-The plugin server (\path{infra/plugin-server/server.mjs}) is a few dozen lines of Node.js, with a
-loop that rebuilds what changed and an HTTP server that serves the results.
+The plugin server, \path{infra/plugin-server/server.mjs}, is a few dozen lines of Node.js. Every
+1.5 seconds it looks for new or changed plugin folders and rebuilds them with Vite, and an HTTP
+server publishes the results, that is the list of the manifests and, for each plugin, its code
+and its icon.
 
-\begin{lstlisting}[language=TypeScript, caption={Finding and building the plugins (server.mjs, shortened).}, label=lst:server]
+\begin{lstlisting}[language=TypeScript, caption={Finding and building the plugins, in server.mjs.}, label=lst:server]
 /** Looks for new or changed plugins and rebuilds them, one at a time. */
 async function check() {
   const sdk = await signature(SDK_DIR);           // a change of the SDK rebuilds every plugin
@@ -1520,282 +1066,446 @@ async function check() {
 }
 \end{lstlisting}
 
-\subsection{Shared contract tests}
-
-The SDK provides a fake core (\code{createMockContext}) and a set of contract tests that every
-plugin runs in its own test suite with one line. A plugin that does not pass them should not be
-enabled in the catalog (AC5).
-
-\begin{lstlisting}[language=TypeScript, caption={The shared contract tests (testing/contract.ts, shortened) and their use in a plugin.}, label=lst:contracttests]
-export function describePluginContract({ plugin, manifest }) {
-  describe(`${name} - plugin contract v${CONTRACT_VERSION}`, () => {
-    it('has a valid plugin.json', () => expect(validateManifest(manifest)).toEqual([]));
-    it('implements mount (and unmount, if present, is a function)', ...);
-    it('draws something when there is no saved data', ...);
-    it('stays usable when the storage is not available', ...);
-    it('stops all its timers on unmount', ...);
-    it('can be mounted again after unmount', ...);
-  });
-}
-
-// plugins/todo/src/plugin.spec.ts
-import { createMockContext, describePluginContract } from '@widgety/plugin-sdk/testing';
-import manifest from '../plugin.json';
-import plugin from './plugin';
-
-describePluginContract({ plugin, manifest });
-\end{lstlisting}
-
-\subsection{The login theme}
-
-The Keycloakify theme (\path{apps/keycloak-theme/src/login/}) wraps every Keycloak page in the
-Widgety frame (\code{Template.tsx}) and replaces two pages, registration and new password, which
-show the password rules lighting up while the user types (\code{PasswordRules.tsx}). Keycloak
-answers a locked login with the same ``invalid username or password'' as a wrong password, so,
-after a failed login, the page asks the API (\code{GET /login-lock}) whether the account is
-locked and, if so, shows until when, with a countdown (\code{LoginLockNotice.tsx}).
-
-% =====================================================================
-\section{API reference}
-\label{sec:api}
-% =====================================================================
-
-\begin{table}[H]
-  \centering
-  \footnotesize
-  \begin{tabularx}{\textwidth}{@{}P{1.3cm}P{5.2cm}P{1.7cm}L@{}}
-    \toprule
-    \rowcolor{wreddeep}\hd{Method} & \hd{Path} & \hd{Access} & \hd{Purpose} \\
-    \midrule
-    GET    & \code{/plugins} & public & catalog with ratings and installs \\
-    GET    & \code{/me/plugins} & user & installed plugins and their slots \\
-    POST   & \code{/me/plugins/:pluginId} & user & install \\
-    DELETE & \code{/me/plugins/:pluginId} & user & uninstall \\
-    PUT    & \code{/me/dashboard/slots/:slot} & user & put a plugin in a slot, or empty it \\
-    PUT    & \code{/me/plugins/:pluginId/rating} & user & rate 1--5 (installed plugins only) \\
-    DELETE & \code{/me/plugins/:pluginId/rating} & user & remove the rating \\
-    GET    & \code{/me/plugins/:pluginId/data} & user & keys of a plugin (for \code{ctx.storage}) \\
-    GET, PUT, DELETE & \code{/me/plugins/:pluginId/data/:key} & user & read, write, delete a value \\
-    POST   & \code{/me/plugins/:pluginId/net} & user & internet request of a plugin (\code{ctx.net}) \\
-    GET    & \code{/me} & user & profile \\
-    PATCH  & \code{/me/avatar} & user & change the avatar \\
-    GET    & \code{/avatars} & public & available avatars \\
-    GET    & \code{/roadmap} & public & proposals with their votes \\
-    POST, DELETE & \code{/roadmap/:id/vote} & user & give, move or take back the vote \\
-    POST   & \code{/admin/roadmap} & admin & create a proposal \\
-    PATCH  & \code{/admin/roadmap/:id} & admin & edit a proposal \\
-    PATCH  & \code{/admin/roadmap/:id/status} & admin & close or reopen the voting \\
-    POST   & \code{/admin/roadmap/:id/release} & admin & mark as released, linked to a plugin \\
-    DELETE & \code{/admin/roadmap/:id} & admin & delete a proposal and its votes \\
-    GET    & \code{/admin/users} & admin & accounts with role, state, lock \\
-    POST   & \code{/admin/users} & admin & create an account, email the credentials \\
-    PATCH  & \code{/admin/users/:id} & admin\textsuperscript{*} & suspend or restore \\
-    DELETE & \code{/admin/users/:id/lock} & admin & unlock after wrong passwords \\
-    DELETE & \code{/admin/users/:id} & admin\textsuperscript{*} & delete the account and its data \\
-    GET    & \code{/admin/mail} & admin & where the emails go (SMTP, Mailpit, log) \\
-    GET    & \code{/login-lock?username=} & public & end of the login lock, for the login page \\
-    \bottomrule
-  \end{tabularx}
-  \caption{Endpoints of the core server. \textsuperscript{*}Only the main administrator can act on
-           other administrators; nobody can act on the main administrator.}
-  \label{tab:api}
-\end{table}
-
-The core client has five pages, \code{/dashboard}, \code{/store}, \code{/roadmap},
-\code{/profile} (for logged-in users) and \code{/admin} (for administrators). They are lazy-loaded, and a short closing
-animation runs before leaving a page.
-
-% =====================================================================
-\section{Data model}
+\subsection{Data model}
 \label{sec:data}
-% =====================================================================
 
-Authentication data (passwords, roles, sessions) is stored by Keycloak in its own database. The
-application database stores only application data, linked to the user through the stable id that
-Keycloak puts in the token (\code{sub}). A user row is created automatically at the first
-authenticated request (\emph{just-in-time provisioning}).
+Passwords, roles and sessions are stored by Keycloak in its own database. The application
+database stores only application data, linked to each user through the stable id that Keycloak
+puts in the token. The row of a user is created automatically at the first request.
 
 \begin{figure}[H]
   \centering
-  \resizebox{\linewidth}{!}{%
+  \resizebox{0.95\linewidth}{!}{%
   \begin{tikzpicture}
-    \node[ent] (users) at (0,0) {\entity{users}{\underline{id} uuid (Keycloak sub)\\display\_name\\avatar\\suspended\_at\\created\_at, updated\_at}};
-    \node[ent] (plugins) at (10,0) {\entity{plugins}{\underline{id} slug\\name, description\\version, icon\\entry\_url\\enabled\\allowed\_hosts text[]}};
-    \node[ent] (inst) at (5,3.3) {\entity{installations}{\underline{user\_id}, \underline{plugin\_id}\\slot 0..5 (unique per user)\\installed\_at}};
-    \node[ent] (data) at (5,0) {\entity{plugin\_data}{\underline{user\_id}, \underline{plugin\_id}, \underline{key}\\value jsonb ($\le$ 100 KB)\\updated\_at}};
-    \node[ent] (ratings) at (5,-3.0) {\entity{ratings}{\underline{user\_id}, \underline{plugin\_id}\\stars 1..5\\created\_at, updated\_at}};
-    \node[ent] (votes) at (0,-5.8) {\entity{votes}{\underline{user\_id}, \underline{proposal\_id}\\created\_at}};
-    \node[ent] (props) at (10,-5.8) {\entity{proposals}{\underline{id} identity\\title, description\\status (open, closed, released)\\released\_plugin\_id (unique)\\created\_at, closed\_at}};
+    \node[ent] (users) at (0,0) {\entity{users}{\underline{id}\\display\_name, avatar\\suspended\_at}};
+    \node[ent] (plugins) at (10,0) {\entity{plugins}{\underline{id}\\name, description, version\\entry\_url, enabled\\allowed\_hosts}};
+    \node[ent] (inst) at (5,3.0) {\entity{installations}{\underline{user\_id}, \underline{plugin\_id}\\slot}};
+    \node[ent] (data) at (5,0) {\entity{plugin\_data}{\underline{user\_id}, \underline{plugin\_id}, \underline{key}\\value}};
+    \node[ent] (ratings) at (5,-2.8) {\entity{ratings}{\underline{user\_id}, \underline{plugin\_id}\\stars}};
+    \node[ent] (votes) at (0,-5.2) {\entity{votes}{\underline{user\_id}, \underline{proposal\_id}}};
+    \node[ent] (props) at (10,-5.2) {\entity{proposals}{\underline{id}\\title, description, status\\released\_plugin\_id}};
 
     \draw[arr] (inst.west) -| (users.north);
     \draw[arr] (inst.east) -| (plugins.north);
     \draw[arr] (data.west) -- (users.east);
     \draw[arr] (data.east) -- (plugins.west);
-    \draw[arr] (ratings.west) -| ($(users.south)+(0.6,0)$);
-    \draw[arr] (ratings.east) -| ($(plugins.south)+(-0.6,0)$);
+    \draw[arr] (ratings.west) -| ($(users.south)+(0.4,0)$);
+    \draw[arr] (ratings.east) -| ($(plugins.south)+(-0.4,0)$);
     \draw[arr] (votes.north) -- (votes.north |- users.south);
     \draw[arr] (votes.east) -- (props.west);
     \draw[arr, dashed] (props.north) -- (props.north |- plugins.south);
   \end{tikzpicture}}
   \caption{The tables of the application database. Underlined fields form the primary key and
-           arrows are foreign keys (the dashed one is optional).}
+           arrows point to the referenced table.}
   \label{fig:er}
 \end{figure}
 
 \begin{table}[H]
   \centering
   \small
-  \begin{tabularx}{\textwidth}{@{}P{2.4cm}L@{}}
+  \begin{tabularx}{\textwidth}{@{}P{3.0cm}L@{}}
     \toprule
     \rowcolor{wreddeep}\hd{Table} & \hd{Content and rules} \\
     \midrule
-    \code{users} & One row per user who used the app; the avatar; \code{suspended\_at} set by an
-      administrator. Deleting a user deletes all their data (\code{ON DELETE CASCADE}). \\
-    \code{plugins} & The catalog (plugin registry), with id slug, metadata, bundle URL,
-      \code{enabled} flag and allowed internet hosts. A plugin in use cannot be deleted
-      (\code{ON DELETE RESTRICT}). \\
-    \code{installations} & Plugins installed by each user. Primary key (user, plugin); the slot is
-      0--5 or empty, and unique per user, so a slot holds one plugin and a plugin one slot. \\
-    \code{plugin\_data} & Values saved by the plugins, per (user, plugin, key), as \code{jsonb};
-      a check constraint limits each value to 100 KB. The core never reads its content. \\
-    \code{ratings} & 1--5 stars (check constraint). The primary key (user, plugin) allows one
-      rating per user and plugin. \\
-    \code{proposals} & Roadmap proposals; status \code{open}, \code{closed} or \code{released};
-      a check constraint makes ``released'' equivalent to having a released plugin, which is
-      unique. \\
-    \code{votes} & Primary key (user, proposal). The ``one vote among the open proposals'' rule is
-      enforced by the transaction of Listing~\ref{lst:vote}. \\
-    \code{schema\_migrations} & The migrations already applied. \\
+    \code{users} & One row per user, with name, avatar and suspension. Deleting a user deletes all
+      their data. \\
+    \code{plugins} & The catalog, with the address of the code of each plugin. A plugin can be
+      disabled, and a plugin in use cannot be deleted. \\
+    \code{installations} & The plugins of each user and their slot. A plugin can be installed
+      without a slot, and two plugins of the same user cannot share one. \\
+    \code{plugin\_data} & The values saved by the plugins, as JSON of at most 100~KB. The core
+      never reads their content. \\
+    \code{ratings} & From 1 to 5 stars, one rating per user and plugin. \\
+    \code{proposals} & The roadmap proposals, open, closed or released with their plugin. \\
+    \code{votes} & The votes. The API keeps one vote per user among the open proposals, while
+      the votes on closed proposals stay as final results. \\
     \bottomrule
   \end{tabularx}
   \caption{Tables of the application database.}
   \label{tab:tables}
 \end{table}
 
-The schema evolved through seven migrations, kept as they were applied. Besides the initial
-schema, they introduce a new default avatar, the change from a free grid to four and then six
-fixed slots, the allowed hosts for internet access, the suspension of users and the ``one vote
-per user'' rule.
+The rules of the tables are written as database constraints. The following listing creates the
+whole schema.
 
-\begin{lstlisting}[language=SQL, caption={Two tables of the initial migration (001\_init.sql, shortened).}, label=lst:sql]
--- Data of a plugin for a user (FR5). The core does not interpret "value".
+\begin{lstlisting}[language=SQL, caption={The SQL that creates the tables of the application database.}, label=lst:sql]
+-- A user of the application. The id is the one Keycloak puts in the token.
+CREATE TABLE users (
+    id            uuid PRIMARY KEY,
+    display_name  varchar(50) NOT NULL,
+    avatar        varchar(32) NOT NULL DEFAULT 'yoruko' CHECK (avatar ~ '^[a-z0-9-]+$'),
+    suspended_at  timestamptz,
+    created_at    timestamptz NOT NULL DEFAULT now(),
+    updated_at    timestamptz NOT NULL DEFAULT now()
+);
+
+-- The catalog. The id is a stable name such as "flashcards".
+CREATE TABLE plugins (
+    id             varchar(64) PRIMARY KEY CHECK (id ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
+    name           varchar(100) NOT NULL,
+    description    text NOT NULL,
+    version        varchar(32) NOT NULL,
+    icon           varchar(255),
+    entry_url      varchar(255) NOT NULL,     -- where the code of the plugin is downloaded
+    enabled        boolean NOT NULL DEFAULT true,
+    allowed_hosts  text[] NOT NULL DEFAULT '{}',  -- websites the plugin may reach
+    created_at     timestamptz NOT NULL DEFAULT now(),
+    updated_at     timestamptz NOT NULL DEFAULT now()
+);
+
+-- The plugins of a user. Slots go from 0 to 5, NULL means installed but not placed.
+CREATE TABLE installations (
+    user_id       uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    plugin_id     varchar(64) NOT NULL REFERENCES plugins(id) ON DELETE RESTRICT,
+    slot          smallint CHECK (slot BETWEEN 0 AND 5),
+    installed_at  timestamptz NOT NULL DEFAULT now(),
+    PRIMARY KEY (user_id, plugin_id),
+    UNIQUE (user_id, slot)                    -- one plugin per slot
+);
+
+-- Data of a plugin for a user. The core does not interpret "value".
 CREATE TABLE plugin_data (
     user_id     uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     plugin_id   varchar(64) NOT NULL REFERENCES plugins(id) ON DELETE RESTRICT,
     key         varchar(100) NOT NULL,
-    value       jsonb NOT NULL,
+    value       jsonb NOT NULL CHECK (octet_length(value::text) <= 102400),  -- 100 KB
     updated_at  timestamptz NOT NULL DEFAULT now(),
-    PRIMARY KEY (user_id, plugin_id, key),
-    CONSTRAINT plugin_data_value_size_chk CHECK (octet_length(value::text) <= 102400)
+    PRIMARY KEY (user_id, plugin_id, key)
 );
 
--- 1-5 stars. The primary key guarantees one rating per user and plugin (FR6, AC7).
+-- 1 to 5 stars. The primary key allows one rating per user and plugin.
 CREATE TABLE ratings (
     user_id     uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     plugin_id   varchar(64) NOT NULL REFERENCES plugins(id) ON DELETE RESTRICT,
-    stars       smallint NOT NULL,
+    stars       smallint NOT NULL CHECK (stars BETWEEN 1 AND 5),
     created_at  timestamptz NOT NULL DEFAULT now(),
     updated_at  timestamptz NOT NULL DEFAULT now(),
-    PRIMARY KEY (user_id, plugin_id),
-    CONSTRAINT ratings_stars_chk CHECK (stars BETWEEN 1 AND 5)
+    PRIMARY KEY (user_id, plugin_id)
+);
+
+-- A proposal of the roadmap. It is released if and only if it points to a plugin.
+CREATE TYPE proposal_status AS ENUM ('open', 'closed', 'released');
+
+CREATE TABLE proposals (
+    id                  integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    title               varchar(100) NOT NULL,
+    description         text NOT NULL,
+    status              proposal_status NOT NULL DEFAULT 'open',
+    released_plugin_id  varchar(64) UNIQUE REFERENCES plugins(id) ON DELETE RESTRICT,
+    created_at          timestamptz NOT NULL DEFAULT now(),
+    closed_at           timestamptz,
+    CHECK ((status = 'released') = (released_plugin_id IS NOT NULL))
+);
+
+-- A vote. The API moves it when the user votes for another open proposal.
+CREATE TABLE votes (
+    user_id      uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    proposal_id  integer NOT NULL REFERENCES proposals(id) ON DELETE CASCADE,
+    created_at   timestamptz NOT NULL DEFAULT now(),
+    PRIMARY KEY (user_id, proposal_id)
 );
 \end{lstlisting}
 
-% =====================================================================
-\section{Authentication and account management}
+\subsection{Authentication and accounts}
 \label{sec:accounts}
-% =====================================================================
 
-\subsection{Keycloak configuration}
+Keycloak is configured by the file \path{infra/keycloak/widgety-realm.json}, imported at the first
+start. Table~\ref{tab:realm} summarises its main settings.
 
 \begin{table}[H]
   \centering
   \small
   \begin{tabularx}{\textwidth}{@{}P{3.4cm}L@{}}
     \toprule
-    \rowcolor{wreddeep}\hd{Element} & \hd{Configuration} \\
+    \rowcolor{wreddeep}\hd{Setting} & \hd{Value} \\
     \midrule
-    Realm & \code{widgety}, login theme \code{widgety}, self-registration allowed, login by
-            username only (accounts have no email). \\
-    Client \code{widgety-web} & Public client of the browser, using the Authorization Code flow
-            with PKCE (S256) and redirecting only to the web app. \\
-    Client \code{widgety-api} & Confidential client of the API (client credentials); its service
-            account may only view, query and manage the users of the realm. \\
-    Roles & \code{user} (default for every account), \code{admin}, \code{main-admin}. \\
-    Tokens & access token valid 5 minutes, renewed by the client; session idle timeout 30 minutes. \\
-    Password policy & 8--64 characters, at least one upper-case and one lower-case letter, one
-            digit and one symbol; must not contain the username; must differ from the last 3. \\
-    Brute-force protection & after 3 wrong passwords the login is locked for 15 minutes; each
-            further error adds 15 minutes, up to one day; the count resets after a successful
-            login or one day without errors; attempts less than one second apart cause a
-            one-minute lock. \\
+    Accounts & Login by username only, since accounts have no email, and self-registration
+            allowed. \\
+    Clients & One public client for the browser and one confidential client that the API uses
+            to manage the accounts. \\
+    Roles & \code{user} for every account, plus \code{admin} and \code{main-admin}. \\
+    Tokens & Valid for 5 minutes and renewed by the client. A session ends after 30 minutes of
+            inactivity. \\
+    Password policy & 8 to 64 characters with an upper-case letter, a lower-case letter, a digit
+            and a symbol, different from the username and from the last 3 passwords. \\
+    Lockout & After 3 wrong passwords the login is locked for 15 minutes, and every further
+            error adds 15 minutes, up to one day. \\
     \bottomrule
   \end{tabularx}
-  \caption{Main settings of the realm (\texttt{infra/keycloak/widgety-realm.json}).}
+  \caption{Main settings of Keycloak.}
   \label{tab:realm}
 \end{table}
 
-\subsection{Login flow}
-
-At start-up the client checks silently, in a hidden iframe, whether the user already has a
-Keycloak session (\code{check-sso}), and if Keycloak cannot be reached the app simply starts as
-guest. Login and registration redirect to the Keycloak pages and back
-(Figure~\ref{fig:login}).
+The login follows the OpenID Connect standard, with the Authorization Code flow and PKCE, as in
+Figure~\ref{fig:login}. At start-up the client also checks silently whether the user is already
+logged in, and if Keycloak cannot be reached the app simply starts for a guest.
 
 \begin{figure}[H]
   \centering
-  \resizebox{\linewidth}{!}{%
+  \resizebox{0.95\linewidth}{!}{%
   \begin{tikzpicture}
-    \lifeline{0}{0}{-9.6}{Browser (Angular)}
-    \lifeline{6.2}{0}{-9.6}{Keycloak}
-    \lifeline{12.2}{0}{-9.6}{API}
+    \lifeline{0}{0}{-8.4}{Browser}
+    \lifeline{5.8}{0}{-8.4}{Keycloak}
+    \lifeline{11.6}{0}{-8.4}{Core server}
 
-    \seqmsg{0}{6.2}{-1.1}{redirect to the login page\\client \texttt{widgety-web}, PKCE \texttt{code\_challenge}}
-    \node[note] at (6.2,-2.25) {Widgety login page (theme)\\password check, brute-force protection};
-    \seqmsg[dashed]{6.2}{0}{-3.4}{redirect back with an authorization code}
-    \seqmsg{0}{6.2}{-4.5}{\texttt{POST /token} (code + \texttt{code\_verifier})}
-    \seqmsg[dashed]{6.2}{0}{-5.6}{access token (JWT, 5 min) + refresh token}
-    \seqmsg{0}{12.2}{-6.7}{\texttt{GET /me/plugins}\\\texttt{Authorization: Bearer <JWT>}}
-    \node[note] at (12.2,-7.9) {signature (cached JWKS), issuer,\\client, expiry; user row (JIT);\\suspension; roles};
-    \seqmsg[dashed]{12.2}{0}{-9.1}{200 OK, JSON}
+    \seqmsg{0}{5.8}{-1.1}{goes to the login page}
+    \node[note] at (5.8,-2.1) {Widgety login page, password check,\\lock after wrong passwords};
+    \seqmsg[dashed]{5.8}{0}{-3.1}{comes back with a one-time code}
+    \seqmsg{0}{5.8}{-4.1}{exchanges the code}
+    \seqmsg[dashed]{5.8}{0}{-5.1}{signed token}
+    \seqmsg{0}{11.6}{-6.1}{request with the token}
+    \node[note] at (11.6,-7.0) {checks the token,\\the suspension and the role};
+    \seqmsg[dashed]{11.6}{0}{-7.9}{answer}
   \end{tikzpicture}}
-  \caption{Login with OpenID Connect (Authorization Code + PKCE) and a first call to the API.}
+  \caption{Login and a first request to the core server.}
   \label{fig:login}
 \end{figure}
 
+\paragraph{The login theme.}
+The Keycloak pages are replaced by a theme written with Keycloakify, in
+\path{apps/keycloak-theme}. It wraps every page in the Widgety frame and shows the password rules
+lighting up while the user types. Keycloak answers a locked login with the same message as a
+wrong password, so after a failed login the page asks the API whether the account is locked and,
+if it is, shows until when, with a countdown.
+
 \screenshot{login.png}{The login page served by Keycloak with the Widgety theme.}
 
-\subsection{Accounts and passwords}
-
+\paragraph{Accounts.}
 \begin{itemize}
-  \item \textbf{Registration} happens on the Keycloak page. The password rules light up while the
-        user types, and the form cannot be sent until they are all met.
-  \item For \textbf{accounts created by an administrator}, the admin panel asks for the role, the
-        username, a temporary password (or generates one that meets the rules) and an email
-        address. The address is used only to send the credentials and is not stored, since
-        accounts have no email. At the first login Keycloak asks for a new password.
-  \item To \textbf{change the password}, the profile page has a PASSWORD window whose button
-        opens the Keycloak ``new password'' page (application-initiated action
-        \code{UPDATE\_PASSWORD}). That page asks for the current password if the login is older
-        than five minutes and then goes back to the profile with the result. The application
-        never sees the passwords.
-  \item When the login is \textbf{locked} by wrong passwords, the login page shows a
-        ``LOGIN LOCKED'' notice with the end time and a countdown, and in the admin panel the
-        account is marked LOCKED and gets an UNLOCK button.
-  \item An administrator can \textbf{suspend} an account. Keycloak disables it and closes its
-        sessions, the API marks it as suspended and answers 403 even to tokens issued before,
-        and the client of the suspended user logs out at the next request or page change.
-  \item \textbf{Deleting} an account removes it from Keycloak and removes all its data from the
-        application database.
+  \item \textbf{Registration} happens on the Keycloak page, and the form cannot be sent until the
+        password meets all the rules.
+  \item An administrator \textbf{creating an account} chooses the role, the username and a
+        temporary password, which can also be generated. An email address can be given only to
+        send the credentials, and it is not stored. At the first login Keycloak asks for a new
+        password.
+  \item To \textbf{change the password}, the profile page opens the Keycloak password page and
+        then shows the result. The application never sees the passwords.
+  \item When the login is \textbf{locked}, an administrator can also unlock it from the admin
+        panel.
+  \item \textbf{Suspending} an account disables it in Keycloak and closes its sessions, and the
+        API refuses even the tokens issued before, so the user is logged out at once.
+  \item \textbf{Deleting} an account removes it from Keycloak together with all its data.
   \item Only the \textbf{main administrator} can suspend or delete other administrators, and
-        nobody can suspend or delete the main administrator. The API checks this rule.
+        nobody can suspend or delete the main administrator.
 \end{itemize}
 
 \screenshot{register.png}{The registration page, where the password rules light up while typing.}
 
 \screenshot{admin-users.png}{The admin panel, used to create accounts and manage the existing ones.}
 
-\screenshot{profile.png}{The profile page with the avatar and the PASSWORD window.}
+\screenshot{profile.png}{The profile page with the avatar and the password window.}
+
+\subsection{API reference}
+\label{sec:api}
+
+\begin{table}[H]
+  \centering
+  \footnotesize
+  \begin{tabularx}{\textwidth}{@{}P{2.6cm}P{5.25cm}P{1.25cm}L@{}}
+    \toprule
+    \rowcolor{wreddeep}\hd{Method} & \hd{Path} & \hd{Access} & \hd{Purpose} \\
+    \midrule
+    GET    & \code{/plugins} & public & catalog with ratings and installs \\
+    GET    & \code{/me/plugins} & user & installed plugins and their slots \\
+    POST, DELETE & \code{/me/plugins/:pluginId} & user & install, uninstall \\
+    PUT    & \code{/me/dashboard/slots/:slot} & user & put a plugin in a slot or empty it \\
+    PUT, DELETE & \code{/me/plugins/:pluginId/rating} & user & rate, remove the rating \\
+    GET    & \code{/me/plugins/:pluginId/data} & user & keys saved by a plugin \\
+    GET, PUT, DELETE & \code{/me/plugins/:pluginId/data/:key} & user & read, write, delete a value \\
+    POST   & \code{/me/plugins/:pluginId/net} & user & internet request of a plugin \\
+    GET    & \code{/me} & user & profile \\
+    PATCH  & \code{/me/avatar} & user & change the avatar \\
+    GET    & \code{/avatars} & public & available avatars \\
+    GET    & \code{/roadmap} & public & proposals with their votes \\
+    POST, DELETE & \code{/roadmap/:id/vote} & user & give, move or take back the vote \\
+    POST   & \code{/admin/roadmap} & admin & create a proposal \\
+    PATCH, DELETE & \code{/admin/roadmap/:id} & admin & edit, delete a proposal \\
+    PATCH  & \code{/admin/roadmap/:id/status} & admin & close or reopen the voting \\
+    POST   & \code{/admin/roadmap/:id/release} & admin & mark as released with its plugin \\
+    GET, POST & \code{/admin/users} & admin & list the accounts, create one \\
+    PATCH, DELETE & \code{/admin/users/:id} & admin\textsuperscript{*} & suspend or restore, delete \\
+    DELETE & \code{/admin/users/:id/lock} & admin & unlock after wrong passwords \\
+    GET    & \code{/admin/mail} & admin & where the emails go \\
+    GET    & \code{/login-lock} & public & end of a login lock, for the login page \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Endpoints of the core server. \textsuperscript{*}Only the main administrator can act on
+           other administrators.}
+  \label{tab:api}
+\end{table}
+
+% =====================================================================
+\section{Containers}
+\label{sec:containers}
+% =====================================================================
+
+The development environment is defined in \path{docker-compose.yml}. Six services run all the
+time, two run once at start-up and then exit, and two are tools started only on demand.
+
+\begin{table}[H]
+  \centering
+  \small
+  \begin{tabularx}{\textwidth}{@{}P{2.6cm}P{1.3cm}L@{}}
+    \toprule
+    \rowcolor{wreddeep}\hd{Service} & \hd{Port} & \hd{Role} \\
+    \midrule
+    \code{postgres}       & 5433  & the database server \\
+    \code{keycloak}       & 8080  & the identity provider \\
+    \code{api}            & 3000  & the core server \\
+    \code{web}            & 4200  & the core client \\
+    \code{plugins}        & 4300  & the plugin server \\
+    \code{mailpit}        & 8025  & a mailbox for development \\
+    \code{deps}           & --    & installs the npm packages, then exits \\
+    \code{keycloak-theme} & --    & builds the login theme, then exits \\
+    \code{voicevox}       & 50021 & speech synthesis for the Timer, on demand \\
+    \code{latex}          & --    & compiles this document, on demand \\
+    \bottomrule
+  \end{tabularx}
+  \caption{The services of Docker Compose.}
+  \label{tab:services}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[svc/.style={wbox, minimum width=24mm, font=\footnotesize}]
+    \node[svc, fill=infrafill] (pg)    at (0,3)     {\textbf{postgres}};
+    \node[svc, fill=infrafill] (deps)  at (5.2,3)   {\textbf{deps}};
+    \node[svc, fill=infrafill] (mail)  at (10.2,3)  {\textbf{mailpit}};
+    \node[svc, fill=corefill]  (api)   at (1.6,1.3) {\textbf{api}};
+    \node[svc, fill=corefill]  (web)   at (4.3,1.3) {\textbf{web}};
+    \node[svc, fill=plugfill]  (plug)  at (7.0,1.3) {\textbf{plugins}};
+    \node[svc, fill=infrafill] (theme) at (9.7,1.3) {\textbf{keycloak-theme}};
+    \node[svc, fill=infrafill] (kc)    at (6.8,-0.4){\textbf{keycloak}};
+    \draw[arr] (pg) -- (api);
+    \draw[arr] (deps) -- (api);
+    \draw[arr] (deps) -- (web);
+    \draw[arr] (deps) -- (plug);
+    \draw[arr] (deps) -- (theme);
+    \draw[arr] (theme) |- (kc.east);
+    \draw[arr] (pg.south) |- (kc.west);
+  \end{tikzpicture}
+  \caption{Start-up order. An arrow from A to B means that B waits for A.}
+  \label{fig:compose}
+\end{figure}
+
+The Node.js services share one development image with Node.js 24. The code is not copied into it
+but shared with the containers, so every change saved in the editor is visible at once, while
+the installed packages live in Docker volumes, which are faster than a folder shared with
+Windows.
+
+\paragraph{postgres.}
+PostgreSQL 17 holds two separate databases, one for the application and one for Keycloak, so
+authentication data and application data never mix. The second database is created by a small
+script the first time, and a health check tells the other services when the server is ready.
+The host port is 5433 because 5432 is often taken by a local PostgreSQL.
+
+\paragraph{keycloak.}
+Keycloak runs in development mode and stores its data in its own database. At the first start it
+imports the Widgety configuration, and it waits for the theme to be built before starting.
+
+\paragraph{keycloak-theme.}
+It compiles the login theme into the Java archive that Keycloak loads, with Node.js, Maven and a
+JDK, and then exits. Building it in a container avoids installing Java and Maven on the computer.
+
+\paragraph{deps.}
+It installs the npm packages of the whole repository and exits, and the other Node.js services
+start only after it. The same service is used to add new packages.
+
+\paragraph{api.}
+At every start it applies the pending database migrations and then runs the NestJS server, which
+restarts by itself when the code changes.
+
+\paragraph{plugins.}
+The plugin server described in the implementation, which builds the plugins and publishes them.
+
+\paragraph{web.}
+The Angular development server, which reloads the page when the code changes.
+
+\paragraph{mailpit.}
+A fake mailbox that receives the emails sent by the API and shows them in a web page, so the
+credentials of new accounts can be checked without sending real emails. With a real mail server
+configured in \path{.env}, the emails reach real inboxes instead.
+
+\paragraph{voicevox and latex.}
+Two tools that do not start with the others. VOICEVOX generates the voice clips of the Timer,
+and the \code{latex} service compiles this document.
+
+All data lives in Docker volumes and survives \code{docker compose down}, and only
+\code{docker compose down -v} deletes it. Ports, passwords and secrets are read from
+\path{.env}, created from \path{.env.example} and never committed.
+
+% =====================================================================
+\section{Getting started and useful commands}
+\label{sec:commands}
+% =====================================================================
+
+The only prerequisite is Docker Desktop, running, and all commands are run from the root folder
+of the project. The first start takes a few minutes, while the following ones take a few seconds.
+
+\begin{lstlisting}[language=bash, caption={First start.}]
+cp .env.example .env            # first time only
+docker compose up -d --build    # builds the images and starts everything
+\end{lstlisting}
+
+\begin{table}[H]
+  \centering
+  \small
+  \begin{tabularx}{\textwidth}{@{}P{4.3cm}L@{}}
+    \toprule
+    \rowcolor{wreddeep}\hd{Service} & \hd{Address} \\
+    \midrule
+    Web app & \url{http://localhost:4200} \\
+    API & \url{http://localhost:3000} \\
+    Keycloak admin console & \url{http://localhost:8080/admin} \\
+    Plugin server & \url{http://localhost:4300/plugins} \\
+    Mailpit & \url{http://localhost:8025} \\
+    PostgreSQL & \code{localhost:5433}, database \code{widgety} \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Addresses in development.}
+  \label{tab:addresses}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \small
+  \begin{tabularx}{\textwidth}{@{}LP{2.7cm}P{2.6cm}@{}}
+    \toprule
+    \rowcolor{wreddeep}\hd{Where} & \hd{Account} & \hd{Password} \\
+    \midrule
+    Widgety, main administrator & \code{admin} & \code{1234} \\
+    Widgety, normal user & \code{mentaldora} & \code{1234} \\
+    Keycloak admin console & \code{admin} & \code{admin} \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Development accounts, only for the local environment.}
+  \label{tab:accounts}
+\end{table}
+
+The two \code{admin} accounts are different. The first is a user of Widgety, the main
+administrator who logs in to the site and manages accounts and roadmap. The second belongs to
+Keycloak itself and is used only to open its console, where the settings of the login are
+changed. It is not a Widgety user and cannot log in to the site. The Widgety accounts were
+created before the password policy, while new passwords must follow it.
+
+\begin{table}[H]
+  \centering
+  \footnotesize
+  \begin{tabularx}{\textwidth}{@{}P{10.2cm}L@{}}
+    \toprule
+    \rowcolor{wreddeep}\hd{Command} & \hd{What it does} \\
+    \midrule
+    \code{docker compose up -d -{}-build} & start everything \\
+    \code{docker compose down} & stop everything, keeping the data \\
+    \code{docker compose logs -f api} & follow the logs of a service \\
+    \code{docker compose exec postgres psql -U widgety -d widgety} & open the database \\
+    \code{git add . \&\& git commit -m "message"} & save the changes \\
+    \code{git push} & send them to GitHub \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Main commands.}
+  \label{tab:commands}
+\end{table}
 
 % =====================================================================
 \section{Plugins}
@@ -1805,57 +1515,127 @@ guest. Login and registration redirect to the Keycloak pages and back
 \begin{table}[H]
   \centering
   \small
-  \begin{tabularx}{\textwidth}{@{}P{2.4cm}LP{2.5cm}@{}}
+  \begin{tabularx}{\textwidth}{@{}P{2.6cm}L@{}}
     \toprule
-    \rowcolor{wreddeep}\hd{Plugin} & \hd{What it does} & \hd{Saved data (key)} \\
+    \rowcolor{wreddeep}\hd{Plugin} & \hd{What it does} \\
     \midrule
-    Timer & Countdown with presets or any length; keeps running when the dashboard is closed; a
-      Japanese voice (or a beep) when time is up. & \code{state} \\
-    To-do List & Tasks to add, tick off, filter and clear. & \code{items} \\
-    Flashcards & Decks of cards to create and study, flipping them and repeating the unknown
-      ones. & one key per deck \\
-    Trains & Italian train times between two stations, with duration, changes, availability
-      and lowest price, taken from \code{www.lefrecce.it}. & \code{route} \\
-    Anime \& Manga & Search the AniList database (\code{graphql.anilist.co}) and keep ``to
-      watch/read'' and ``watched/read'' lists. & \code{anime}, \code{manga}, \code{view} \\
-    Minesweeper & The classic puzzle with three levels and best times. & \code{game} \\
-    Blackjack & Casino blackjack with six decks, double, split, insurance, surrender and side
-      bets; play chips and best score. & \code{game} \\
-    Baccarat & Punto Banco with the real drawing rules and side bets. & \code{game} \\
+    Timer & A countdown that keeps running when the dashboard is closed and announces the end with
+      a Japanese voice. \\
+    To-do List & Tasks to add, tick off, filter and clear. \\
+    Flashcards & Decks of cards to create and study, repeating the ones not yet known. \\
+    Trains & Italian train times between two stations, with changes, availability and price, from
+      Trenitalia. \\
+    Anime \& Manga & Search on AniList and lists of what to watch or read and what has been
+      watched or read. \\
+    Minesweeper & The classic puzzle with three levels and best times. \\
+    Blackjack & Casino blackjack with six decks, all the classic moves and side bets. \\
+    Baccarat & Punto Banco with the real drawing rules and side bets. \\
     Penguin Hop & A risk game where a penguin hops across ice floes and the player cashes out
-      before one breaks. & \code{game} \\
-    Pixel Pet & A small pet to feed, play with and clean; its needs go down in real time. & \code{pet} \\
+      before one breaks. \\
+    Pixel Pet & A small pet to feed, play with and clean, whose needs go down in real time. \\
     \bottomrule
   \end{tabularx}
-  \caption{The plugins. Each one is a folder in \texttt{plugins/} with its own tests.}
+  \caption{The plugins.}
   \label{tab:plugins}
 \end{table}
 
-\screenshot{plugins.png}{Some plugins running on the dashboard.}
+\screenshot{plugins.png}{A dashboard with all six slots in use.}
+
+\subsection{An example, the To-do List}
+
+The To-do List is the simplest plugin and shows how all the others are built. Its folder contains
+the manifest \code{plugin.json}, the icon and a \code{src} folder with the code, the style and the
+tests. The file \code{index.ts} is the same in every plugin and only connects the plugin to the
+core.
+
+\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[language=TypeScript, caption={The entry of the plugin, plugins/todo/src/index.ts.}, label=lst:todoindex]
+import { startPlugin } from '@widgety/plugin-sdk';
+import plugin from './plugin';
+
+startPlugin(plugin);   // handshake with the core, then mount
+\end{lstlisting}
+\end{minipage}
+
+The real work is in \code{plugin.ts}. When the plugin is mounted it draws its interface in the
+root element it receives and reads the saved tasks through \code{ctx.storage}. Every change is
+saved at once, because the core can remove the plugin at any moment. If the core cannot be
+reached, the plugin keeps working and only shows that the changes are not saved, which is exactly
+what the contract tests ask for. The listing below is shortened, leaving out the drawing of the
+list and the filters.
+
+\begin{lstlisting}[language=TypeScript, caption={The main parts of plugins/todo/src/plugin.ts, shortened.}, label=lst:todo]
+import { definePlugin, uid, type PluginContext } from '@widgety/plugin-sdk';
+import styles from './style.css?inline';
+
+type Task = { id: string; text: string; done: boolean };
+const KEY = 'items';                      // the storage key of the task list
+
+class TodoApp {
+  private tasks: Task[] = [];
+
+  constructor(root: HTMLElement, private readonly ctx: PluginContext) {
+    // builds the form, the filters and the list inside root (omitted)
+  }
+
+  async load(): Promise<void> {
+    try {
+      this.tasks = readTasks(await this.ctx.storage.get(KEY));
+    } catch {
+      this.setStatus('! OFFLINE: CHANGES ARE NOT SAVED');
+    }
+    this.render();
+  }
+
+  add(text: string): void {
+    const clean = text.trim().slice(0, 120);
+    if (!clean) return;
+    this.tasks = [...this.tasks, { id: uid(), text: clean, done: false }];
+    this.changed();
+  }
+
+  /** Every change is saved at once: the core can remove the plugin at any time. */
+  private changed(): void {
+    this.render();
+    this.ctx.storage.set(KEY, this.tasks).then(
+      () => this.saved(),
+      () => this.setStatus('! NOT SAVED'),
+    );
+  }
+}
+
+let app: TodoApp | undefined;
+
+export default definePlugin({
+  styles,
+  async mount(root, ctx) {
+    app = new TodoApp(root, ctx);
+    await app.load();
+  },
+  unmount() {
+    app = undefined;
+  },
+});
+\end{lstlisting}
+
+The style is in \code{style.css}, and the tests in \code{plugin.spec.ts} run the contract tests of Listing~\ref{lst:contracttests}
+and a few tests of its own, for example adding, ticking off and clearing tasks.
 
 \subsection{How to add a new plugin}
 
 Adding a plugin never requires a change to the core. The steps are:
 
 \begin{enumerate}
-  \item Create the folder \path{plugins/<id>/} (copy an existing simple plugin, such as
-        \path{plugins/todo/}) with \code{plugin.json}, \code{package.json}, \code{vite.config.ts},
-        \code{tsconfig.json}, \code{src/plugin.ts} (the plugin) and \code{src/index.ts}
-        (\code{startPlugin(plugin)}).
-  \item Create the icon from pixelarticons by writing the icon name in the \code{icon} script of
-        \code{package.json} and running
-        \code{docker compose run --rm --no-deps deps npm run icon -w @widgety/plugin-<id>}.
-  \item Write the tests in \code{src/plugin.spec.ts}, starting with
-        \code{describePluginContract(\{ plugin, manifest \})}, and run them.
-  \item The plugin server builds the plugin automatically, and the result can be checked at
-        \url{http://localhost:4300/plugins}.
-  \item Register the plugin in the catalog with a row in \path{apps/api/db/seed.sql} (with
-        \code{allowed\_hosts} if it uses \code{ctx.net}) and run
-        \code{docker compose exec api npm run db:seed -w apps/api}.
-  \item The plugin appears in the Plugin Store and can be installed.
+  \item Create the folder \path{plugins/<id>/}, starting from a copy of a simple plugin such as
+        \path{plugins/todo/}, and write the manifest and the code.
+  \item Generate the icon from pixelarticons with the \code{icon} script of the plugin.
+  \item Write the tests, starting with the shared contract tests, and run them.
+  \item Check that the plugin server has built it, at \url{http://localhost:4300/plugins}.
+  \item Add the plugin to the catalog with a row in \path{apps/api/db/seed.sql}, including the
+        allowed websites if it uses the internet, and run the seed command.
 \end{enumerate}
 
-\begin{lstlisting}[language=SQL, caption={Registering a plugin in the catalog (seed.sql).}, label=lst:seed]
+\begin{lstlisting}[language=SQL, caption={Adding a plugin to the catalog, in seed.sql.}, label=lst:seed]
 INSERT INTO plugins (id, name, description, version, icon, entry_url) VALUES
     ('todo', 'To-do List',
      'Keep track of the things you need to do: add tasks, tick them off, ...',
@@ -1870,6 +1650,11 @@ ON CONFLICT (id) DO UPDATE SET
 \label{sec:testing}
 % =====================================================================
 
+The project has two kinds of automated tests. \emph{Unit tests} check one piece of code alone,
+replacing everything around it with simple fakes, so they are fast and point exactly to what is
+broken. \emph{End-to-end tests} start the real API with the real database and Keycloak and send it
+real requests, as the web app would. Table~\ref{tab:tests} shows how they are divided.
+
 \begin{table}[H]
   \centering
   \small
@@ -1877,17 +1662,11 @@ ON CONFLICT (id) DO UPDATE SET
     \toprule
     \rowcolor{wreddeep}\hd{Suite} & \hd{Tests} & \hd{What it covers} \\
     \midrule
-    API, unit & 56 & services and guard with fake database, Keycloak and mailer, covering roles,
-      plugin data, ratings, votes, slots, network proxy, accounts, password rules and mail
-      settings \\
-    API, end-to-end & 14 & the HTTP API against the real PostgreSQL and Keycloak, covering
-      catalog, installation, storage, roadmap, account creation, lockout and unlock, and
-      suspension \\
-    Web client & 52 & pages and services, including the plugin bridge and plugin page, dashboard,
-      store, roadmap, profile, admin panels, interceptor and password rules \\
-    Plugin SDK & 21 & protocol guards, runtime handshake, storage and network clients, DOM helpers \\
-    Plugins & 208 & the shared contract tests plus the logic of each plugin (game engines,
-      parsing of the external APIs, saving and restoring) \\
+    API, unit & 56 & roles, plugin data, ratings, votes, slots, network proxy, accounts and mail \\
+    API, end-to-end & 14 & the whole API against the real database and Keycloak \\
+    Web client & 52 & plugin host and bridge, pages, interceptor and password rules \\
+    Plugin SDK & 21 & protocol, handshake, storage and network clients \\
+    Plugins & 208 & the shared contract tests and the logic of each plugin \\
     \midrule
     \textbf{Total} & \textbf{351} & all passing at the time of writing \\
     \bottomrule
@@ -1896,23 +1675,66 @@ ON CONFLICT (id) DO UPDATE SET
   \label{tab:tests}
 \end{table}
 
+\subsection{Contract tests}
+
+Every plugin must respect the contract, but checking it by hand for each new plugin would be slow
+and easy to forget. For this reason the SDK contains a ready-made set of tests, the
+\emph{contract tests}, that every plugin runs on itself with a single line. They start the plugin
+in a test page together with a \emph{fake core}, a small imitation of the real core that keeps the
+saved data in memory and can also pretend to be broken. A plugin that fails them must not enter
+the catalog. The tests check that the plugin
 \begin{itemize}
-  \item In the \textbf{contract tests} (AC5) every plugin runs the six shared tests of
-        Listing~\ref{lst:contracttests} against a fake core that applies the same rules as the
-        real one (valid keys, JSON values, 100 KB).
-  \item The \textbf{isolation tests} (AC3, AC6) check that the bridge always uses its own plugin
-        id even when a plugin writes another one in its messages, that it refuses invalid keys,
-        values and methods and turns failures into error answers, that the generated page blocks
-        network access and that the API refuses the data of a plugin the user did not install.
-  \item For \textbf{data integrity} (AC7), the end-to-end tests send simultaneous votes and
-        repeated ratings, then check that no duplicates exist and that the average shown in the
-        store equals the one recomputed from the rows.
+  \item has a complete and valid \code{plugin.json};
+  \item offers the functions the contract asks for, at least \code{mount};
+  \item draws something even for a new user with no saved data;
+  \item does not break when saving data fails, for example when the server is down;
+  \item stops all its timers when it is removed, so it leaves nothing running in the background;
+  \item can be removed and started again, as happens when it is moved to another slot.
 \end{itemize}
 
-\begin{lstlisting}[language=bash, caption={Running the tests (with the containers started).}]
+Listing~\ref{lst:contracttests} shows the shape of this set, in the SDK, and the single line a
+plugin writes to use it. Each \code{it} is one test, and its sentence is what appears in the
+results.
+
+\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[language=TypeScript, caption={The shared contract tests, in testing/contract.ts, and their use in a plugin.}, label=lst:contracttests]
+// In the SDK: the same tests, written once for all plugins
+export function describePluginContract({ plugin, manifest }) {
+  describe(`${name} - plugin contract v${CONTRACT_VERSION}`, () => {
+    it('has a valid plugin.json', ...);
+    it('implements mount (and unmount, if present, is a function)', ...);
+    it('draws something when there is no saved data', ...);
+    it('stays usable when the storage is not available', ...);
+    it('stops all its timers on unmount', ...);
+    it('can be mounted again after unmount', ...);
+  });
+}
+
+// In a plugin, for example plugins/todo/src/plugin.spec.ts
+describePluginContract({ plugin, manifest });
+\end{lstlisting}
+\end{minipage}
+
+Beyond the contract, each plugin has its own tests for its logic, for example the rules of
+blackjack and minesweeper or the creation and study of a deck of flashcards.
+
+\subsection{Other important tests}
+
+\begin{itemize}
+  \item The \textbf{isolation tests} check that a plugin cannot reach the data of another one,
+        even by writing another id in its messages, that the plugin page has no network access
+        and that the API refuses the data of a plugin the user did not install.
+  \item The \textbf{data integrity tests} send many votes at the same moment and repeated
+        ratings, then check that no duplicates were created and that the averages are correct.
+\end{itemize}
+
+\subsection{Running the tests}
+
+The tests run inside the containers, so they need nothing installed on the computer.
+
+\begin{lstlisting}[language=bash, caption={Running the tests, with the containers started.}]
 docker compose exec api npm test -w apps/api             # API, unit
 docker compose exec api npm run test:e2e -w apps/api     # API, end-to-end
-docker compose exec api npm run lint -w apps/api         # API, lint
 docker compose exec web npm test -w apps/web -- --watch=false   # web client
 docker compose run --rm --no-deps deps npm run test:plugins     # SDK and all plugins
 \end{lstlisting}
@@ -1922,51 +1744,41 @@ docker compose run --rm --no-deps deps npm run test:plugins     # SDK and all pl
 \label{sec:characteristics}
 % =====================================================================
 
-Table~\ref{tab:ac} takes the characteristics of Task~2 and shows how each one is reflected in
-the implementation and how far it was verified. As anticipated in Task~2 (Section~4), the checks
-focus on the top characteristics, while the operational ones were not measured.
+Table~\ref{tab:ac} shows how each architecture characteristic is reflected in the implementation
+and how far it was verified. The checks focus on the three most important ones, extensibility,
+modularity and fault isolation, while the operational ones were not measured.
 
 \begin{table}[H]
   \centering
   \footnotesize
-  \begin{tabularx}{\textwidth}{@{}P{2.2cm}LP{3.6cm}@{}}
+  \begin{tabularx}{\textwidth}{@{}P{2.45cm}LP{3.5cm}@{}}
     \toprule
     \rowcolor{wreddeep}\hd{Characteristic} & \hd{How the implementation addresses it} & \hd{Verification} \\
     \midrule
-    AC1 Extensibility & Plugins are folders loaded at runtime from the plugin server and
-      registered as catalog data; the core never imports plugin code. The contract (v1) was
-      extended once in a backward-compatible way. & Plugins added over time as folders plus a
-      catalog row; contract version still 1. \\
-    AC2 Modularity & Each plugin depends only on \code{@widgety/plugin-sdk}; the core imports
-      only the protocol types of the SDK; the core is limited to users, dashboard, store,
-      roadmap and the services for plugins. & The \code{dependencies} of every plugin contain
-      only the SDK. \\
-    AC3 Fault isolation & Sandboxed iframes with an opaque origin; 8-second start timeout;
-      ``HAS STOPPED'' window with RELOAD in the slot; runtime errors as warnings. & Unit tests
-      of the bridge and of the generated page. \\
-    AC4 Maintainability & A change to a plugin stays in its folder; small modules and services;
-      shared theme and helpers in the SDK. & Lint (oxlint) on the API. \\
-    AC5 Testability & Fake core (\code{createMockContext}), shared contract tests, services with
-      injected dependencies. & 351 automated tests; coverage not measured systematically. \\
-    AC6 Security & Keycloak (hashed passwords, policy, lockout), server-side guard and roles,
-      data scoped by token and plugin id, CSP and sandbox, network proxy with allowed hosts. &
-      Unit and end-to-end tests (401/403, foreign plugin data refused). HTTPS is left to a
-      production deployment. \\
-    AC7 Data integrity & Primary keys and check constraints, atomic statements, transactions
-      with row locks, averages and vote counts computed from the rows. & End-to-end tests with
-      concurrent requests. \\
-    AC8 Usability & A plugin is installed and placed in a slot with a few clicks; consistent
-      windows and messages; clear errors (crashed plugin, locked login). & Not yet tested with
-      other people. \\
-    AC9 Performance & Plugin logic in the browser; tokens verified locally with cached keys;
-      connection pool; small JSON answers. & Not measured. \\
-    AC10 Scalability & Stateless API (JWT), one database server; the plugin server is only
-      static files after the build. & Not measured. \\
-    AC11 Availability & Containers restart automatically; persistent volumes. & No backups or
-      monitoring (prototype, C1). \\
+    AC1 Extensibility & Plugins are loaded at runtime and added to the catalog as data, and the
+      core never imports plugin code. The contract was extended once without breaking plugins. &
+      Ten plugins added over time, contract still at version 1. \\
+    AC2 Modularity & Each plugin depends only on the SDK, and the core only on the message
+      types of the contract. & Checked in the dependencies of every plugin. \\
+    AC3 Fault isolation & Sandboxed frames, a start timeout and an error window limited to the
+      slot. & Unit tests of the bridge and of the plugin page. \\
+    AC4 Maintainability & A change to a plugin stays in its folder, and theme and helpers are
+      shared in the SDK. & Lint on the API. \\
+    AC5 Testability & Fake core, shared contract tests and services with injected
+      dependencies. & 351 automated tests. \\
+    AC6 Security & Identity provider, server-side checks, data scoped by user and plugin, sandbox
+      and network proxy. & Unit and end-to-end tests. HTTPS is left to production. \\
+    AC7 Data integrity & Keys and constraints, atomic statements and transactions with row
+      locks. & End-to-end tests with concurrent requests. \\
+    AC8 Usability & Plugins are installed and placed with a few clicks, with consistent windows and
+      clear errors. & Not yet tested with other people. \\
+    AC9 Performance & Plugin logic in the browser and tokens verified locally. & Not measured. \\
+    AC10 Scalability & A stateless API, and plugins served as static files. & Not measured. \\
+    AC11 Availability & Containers restart automatically and data is kept in volumes. & No
+      backups or monitoring. \\
     \bottomrule
   \end{tabularx}
-  \caption{Architecture characteristics (Task~2) and their realisation.}
+  \caption{Architecture characteristics and their realisation.}
   \label{tab:ac}
 \end{table}
 
@@ -1975,26 +1787,98 @@ focus on the top characteristics, while the operational ones were not measured.
 \label{sec:limitations}
 % =====================================================================
 
-Widgety is a university prototype (C1), so the environment is built for development and some
-parts of the kata were left for later.
+Widgety is a university prototype, so the environment is built for development and some parts of
+the kata were left for later.
 
 \begin{itemize}
-  \item \textbf{Deployment.} Everything runs in development mode (Angular dev server, NestJS watch
-        mode, Keycloak \code{start-dev}) over HTTP on \code{localhost}. A production setup would
-        need production builds, HTTPS, a reverse proxy, secrets outside the repository and
-        backups of the database.
-  \item \textbf{Catalog administration.} Plugins are registered through \code{seed.sql}, and an
-        admin screen to publish, update and disable plugins (FR8) and the moderation of ratings (U3)
-        are not implemented.
-  \item \textbf{Single-instance assumptions.} The rate limit and the cache of the network proxy,
-        and the cache of the suspended users, live in the memory of the API, so with several API
-        instances they would need a shared store.
-  \item \textbf{Measurements.} Performance, scalability and availability targets of Task~2 were
-        not measured, and test coverage was not computed systematically.
-  \item \textbf{Contract evolution.} Only version 1 exists, so a future breaking change would need
-        the core to support two versions for a while.
+  \item \textbf{Deployment.} Everything runs in development mode over HTTP on the local computer.
+        A production setup would need production builds, HTTPS, secrets kept outside the
+        repository and backups of the database.
+  \item \textbf{Catalog administration and moderation.} Plugins are added to the catalog by the
+        developer, because there is no admin screen to publish, update and disable them, and
+        ratings cannot be moderated yet.
+  \item \textbf{A single API instance.} The limits and caches of the network proxy live in the
+        memory of the API, so several instances would need a shared store.
+  \item \textbf{Measurements.} Performance, scalability and availability were not measured.
+  \item \textbf{Contract evolution.} A future breaking change of the contract would need the core
+        to support two versions for a while.
 \end{itemize}
 
-\screenshot{admin-roadmap.png}{The roadmap panel of the administrators.}
+% =====================================================================
+\section{Conclusions}
+\label{sec:conclusions}
+% =====================================================================
+
+\subsection{Conclusion}
+
+Widgety shows that a Microkernel and Plugin Architecture works well for a personal dashboard. The
+core stayed small and stable, while all the features a user actually sees, from a timer to a
+casino game, live in independent plugins. Ten plugins were added one after the other without
+changing the core, and the contract was extended once, with internet access, without breaking the
+plugins that already existed.
+
+The most important choice was to run every plugin in an isolated frame and to let it talk to the
+core only through a small, versioned contract. It costs a message protocol, but in exchange a
+broken plugin never brings down the dashboard and can never read the data of the user or of other
+plugins. The shared contract tests then made it simple to check every new plugin in the same way.
+
+The community features, the Plugin Store with its ratings and the Roadmap with its votes, are
+guaranteed by the database and by transactions, so they stay correct even with many requests at
+the same time. Delegating login and accounts to Keycloak avoided writing the most delicate part
+of the security by hand, while the custom theme kept the experience consistent with the rest of
+the site.
+
+What remains is mostly about running Widgety for real, with a production deployment, an admin
+screen for the catalog and measurements of performance and availability, as described in
+Section~\ref{sec:limitations}.
+
+Personally, I enjoyed this project a lot. I learned a great deal about every technology I used to
+build the application, but also about its more logical side, the architecture, how it works and
+how it can be used to build even a simple web application like this one.
+
+It opened my mind on how something as ordinary as a web application can be designed. Even when
+the physical model is client--server, and it does not always have to be, the software can be
+organised in very different ways, each one closer to what one wants to build depending on the
+idea behind the project. This made me curious about the many kinds of web architectures that
+exist beyond the ones we studied in class. I would like both to go deeper into the ones I know
+and to explore new ones, to understand their strengths and weaknesses and how to make the most of
+them for the different ideas and projects I may want to build.
+
+The same is true for the technologies used to develop software like this, which also play a key
+role in the actual deployment. Studying what they offer, how they should be used and how they
+work together is very interesting to me, both to go deeper into the ones I already partly know
+and to learn new ones.
+
+At the moment I am especially interested in web development. It is, in a way, simple, but it is
+used everywhere, it is very useful and it is truly versatile, since it can serve almost any
+purpose, and I find it really nice that an application online can be reached from anywhere. One
+thing I would like to learn next is how to take a web application beyond the local computer and
+scale it to something ready for an enterprise deployment, putting it online on a VPS, a server I
+control myself, together with tools that monitor the different endpoints and the health of the
+server.
+
+Finally, I loved this project because it let me express myself, not only as a computer science
+student but also through more personal passions. The style of the site and some of its contents
+are strongly influenced by things I love. It makes me very happy when I can use computer science
+to build something connected to what I like, or at least to use what I like to create something
+that is pleasant to look at.
+
+\subsection{Use of artificial intelligence}
+
+Artificial intelligence, in particular Claude Code, the coding assistant by Anthropic, was used
+extensively, both for the software and for this documentation.
+It helped me a lot to understand the technologies I was using and, more in depth, the
+architecture of the project, in both its logical and its physical view.
+
+On the technical side, Claude Code did the vast majority of the programming work. It wrote the actual
+code that implements all the features and builds the whole system, the core, the plugins and
+everything else, and the same AI then reported the code and the changes in this documentation as
+the work went on. The AI also created the Docker containers and the database and made sure that all the
+parts could work together.
+
+The creative direction of the project, on the other hand, came entirely from me. The ideas, the
+graphic style and the direction of the work, from the big conceptual choices down to the small
+practical details, were decided and put together by me, while the AI was the one that realised
+and implemented them.
 
 \end{document}
